@@ -1,0 +1,40 @@
+{
+  "name": "@entrepreneurialimpactcollective/bscs-sdk",
+  "version": "0.1.2",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "Behavioral State-Change Selling SDK \u2014 deterministic methodology operations.",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./generated/manifest.json": "./src/generated/manifest.json",
+    "./generated/manifest-meta": {
+      "types": "./dist/generated/manifest-meta.d.ts",
+      "import": "./dist/generated/manifest-meta.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src/generated/manifest.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "decimal.js-light": "^2.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

@@ -1,0 +1,3392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050505">
+  <title>Behavioral State-Change Selling — Complete Methodology</title>
+  <style>
+    :root {
+      --yellow: #ffcd00;
+      --black: #050505;
+      --black-2: #0b0b0b;
+      --panel: #111111;
+      --panel-2: #171717;
+      --line: #2b2b2b;
+      --text: #f6f6f2;
+      --muted: #bdbdb5;
+      --soft-yellow: #2b2505;
+      --max: 1120px;
+      --sidebar: 310px;
+      --shadow: 0 18px 50px rgba(0,0,0,.38);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 85% 2%, rgba(255,205,0,.13), transparent 26rem),
+        linear-gradient(180deg, #050505 0%, #090909 100%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.72;
+      letter-spacing: .002em;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .22;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(to bottom, black, transparent 72%);
+      z-index: -1;
+    }
+    a { color: inherit; }
+    ::selection { background: var(--yellow); color: var(--black); }
+
+    #scroll-progress {
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 4px;
+      background: var(--yellow);
+      box-shadow: 0 0 18px rgba(255,205,0,.75);
+    }
+
+    .page-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 28px 22px 34px;
+      background: rgba(5,5,5,.94);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-weight: 850;
+      letter-spacing: -.02em;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      color: var(--black);
+      background: var(--yellow);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 950;
+      box-shadow: 0 8px 24px rgba(255,205,0,.18);
+    }
+    .brand-text { line-height: 1.1; }
+    .brand-text small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .toc-label {
+      margin: 22px 0 10px;
+      color: var(--yellow);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .toc { display: grid; gap: 2px; }
+    .toc a {
+      text-decoration: none;
+      color: #c8c8c1;
+      border-radius: 8px;
+      line-height: 1.35;
+      transition: background .18s ease, color .18s ease, transform .18s ease;
+    }
+    .toc a:hover { color: white; background: #161616; }
+    .toc a.active {
+      color: var(--black);
+      background: var(--yellow);
+      font-weight: 800;
+      transform: translateX(2px);
+    }
+    .toc-part {
+      margin-top: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .045em;
+    }
+    .toc-section {
+      padding: 6px 10px 6px 18px;
+      font-size: 12px;
+    }
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 22px;
+    }
+    .utility-btn {
+      border: 1px solid #343434;
+      color: var(--text);
+      background: #111;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .utility-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+
+    main { min-width: 0; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(64px, 9vw, 130px) clamp(24px, 6vw, 88px) 72px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero::after {
+      content: "STATE";
+      position: absolute;
+      right: -22px;
+      bottom: -86px;
+      color: rgba(255,205,0,.055);
+      font-size: clamp(120px, 18vw, 290px);
+      font-weight: 950;
+      line-height: 1;
+      letter-spacing: -.08em;
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; max-width: var(--max); margin: 0 auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 11px;
+      border: 1px solid rgba(255,205,0,.45);
+      border-radius: 999px;
+      color: var(--yellow);
+      background: rgba(255,205,0,.06);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 15px var(--yellow); }
+    .hero h1 {
+      max-width: 980px;
+      margin: 24px 0 20px;
+      color: white;
+      font-size: clamp(48px, 7vw, 96px);
+      line-height: .94;
+      letter-spacing: -.06em;
+      font-weight: 950;
+    }
+    .hero h1 span { color: var(--yellow); }
+    .hero-lead {
+      max-width: 850px;
+      margin: 0;
+      color: #d5d5cf;
+      font-size: clamp(19px, 2.1vw, 27px);
+      line-height: 1.46;
+      letter-spacing: -.018em;
+    }
+    .hero-rule {
+      width: min(180px, 35vw);
+      height: 6px;
+      margin: 32px 0;
+      border-radius: 999px;
+      background: var(--yellow);
+    }
+    .hero-principle {
+      max-width: 930px;
+      margin: 0;
+      color: white;
+      font-size: clamp(21px, 2.4vw, 31px);
+      line-height: 1.42;
+      font-weight: 790;
+      letter-spacing: -.025em;
+    }
+    .hero-principle em { color: var(--yellow); font-style: normal; }
+
+    .overview {
+      max-width: var(--max);
+      margin: -34px auto 0;
+      padding: 0 clamp(20px, 4vw, 44px);
+      position: relative;
+      z-index: 3;
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .overview-card {
+      min-height: 155px;
+      padding: 23px;
+      border: 1px solid #2c2c2c;
+      border-top: 4px solid var(--yellow);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #171717, #0d0d0d);
+      box-shadow: var(--shadow);
+    }
+    .overview-card b {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--yellow);
+      font-size: 13px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .overview-card strong {
+      display: block;
+      color: white;
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: -.025em;
+    }
+    .overview-card p { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    .content {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+      padding: 60px 0 120px;
+    }
+    .content > p, .content > ul, .content > ol { max-width: 82ch; }
+    p { margin: 0 0 1.08em; }
+    ul, ol { margin: .45em 0 1.3em; padding-left: 1.35em; }
+    li { margin: .32em 0; }
+    li::marker { color: var(--yellow); font-weight: 900; }
+    strong { color: white; }
+    em { color: #e9e9e2; }
+
+    .part-heading {
+      position: relative;
+      margin: 86px 0 34px;
+      padding: 19px 22px 20px;
+      color: var(--black);
+      background: var(--yellow);
+      border-radius: 12px;
+      font-size: clamp(25px, 3.2vw, 40px);
+      line-height: 1.08;
+      font-weight: 950;
+      letter-spacing: -.04em;
+      box-shadow: 0 18px 42px rgba(255,205,0,.1);
+    }
+    .part-heading::after {
+      content: "";
+      position: absolute;
+      left: 22px;
+      bottom: -9px;
+      width: 18px;
+      height: 18px;
+      background: var(--yellow);
+      transform: rotate(45deg);
+    }
+    .section-heading {
+      margin: 62px 0 24px;
+      padding-bottom: 13px;
+      border-bottom: 2px solid var(--yellow);
+      color: white;
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.14;
+      font-weight: 900;
+      letter-spacing: -.035em;
+    }
+    .subsection-heading {
+      margin: 36px 0 13px;
+      color: var(--yellow);
+      font-size: clamp(19px, 2.1vw, 25px);
+      line-height: 1.22;
+      font-weight: 850;
+      letter-spacing: -.015em;
+    }
+    .micro-heading {
+      margin: 26px 0 8px;
+      color: white;
+      font-size: 17px;
+      line-height: 1.25;
+      font-weight: 850;
+    }
+    h2, h3, h4, h5 { scroll-margin-top: 24px; }
+
+    .callout {
+      position: relative;
+      max-width: 92ch;
+      margin: 26px 0 30px;
+      padding: 20px 22px 20px 25px;
+      border: 1px solid rgba(255,205,0,.25);
+      border-left: 5px solid var(--yellow);
+      border-radius: 0 12px 12px 0;
+      background: linear-gradient(90deg, rgba(255,205,0,.105), rgba(255,205,0,.025));
+      color: #fff;
+      font-size: 1.05em;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout strong { color: var(--yellow); }
+
+    .formula {
+      margin: 30px 0;
+      padding: 22px 20px;
+      border: 1px solid rgba(255,205,0,.42);
+      border-radius: 12px;
+      background: #0c0c0c;
+      color: var(--yellow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: clamp(15px, 1.7vw, 20px);
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      box-shadow: inset 0 0 32px rgba(255,205,0,.035);
+    }
+
+    .table-wrap {
+      width: 100%;
+      margin: 28px 0 34px;
+      overflow-x: auto;
+      border: 1px solid #333;
+      border-radius: 12px;
+      background: #0d0d0d;
+      box-shadow: 0 14px 36px rgba(0,0,0,.2);
+    }
+    .data-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.48;
+    }
+    .data-table th {
+      padding: 13px 15px;
+      color: var(--black);
+      background: var(--yellow);
+      text-align: left;
+      font-weight: 900;
+      vertical-align: top;
+    }
+    .data-table td {
+      padding: 13px 15px;
+      border-top: 1px solid #292929;
+      color: #e2e2dc;
+      vertical-align: top;
+    }
+    .data-table tr:nth-child(even) td { background: #141414; }
+    .data-table strong { color: var(--yellow); }
+
+    .content hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+    code { color: var(--yellow); background: #181400; padding: .1em .35em; border-radius: 4px; }
+
+    .back-top {
+      position: fixed;
+      z-index: 900;
+      right: 22px;
+      bottom: 22px;
+      width: 46px;
+      height: 46px;
+      border: 0;
+      border-radius: 12px;
+      color: var(--black);
+      background: var(--yellow);
+      font-size: 22px;
+      font-weight: 950;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      box-shadow: 0 12px 30px rgba(255,205,0,.2);
+    }
+    .back-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    .footer {
+      padding: 38px 24px 46px;
+      border-top: 1px solid var(--line);
+      color: #9c9c96;
+      text-align: center;
+      font-size: 13px;
+    }
+    .footer strong { color: var(--yellow); }
+
+    @media (max-width: 1080px) {
+      :root { --sidebar: 270px; }
+      .sidebar { padding-inline: 16px; }
+      .toc-section { font-size: 11px; }
+    }
+    @media (max-width: 900px) {
+      .page-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        max-height: 42vh;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .sidebar-actions { grid-template-columns: repeat(2, minmax(0, 150px)); }
+      .hero { padding-top: 66px; }
+      .overview-grid { grid-template-columns: 1fr; }
+      .overview-card { min-height: auto; }
+    }
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      .hero { padding-inline: 20px; padding-bottom: 58px; }
+      .hero h1 { font-size: 48px; }
+      .overview { margin-top: -24px; padding-inline: 14px; }
+      .content { width: min(100% - 28px, var(--max)); padding-top: 44px; }
+      .part-heading { margin-top: 64px; padding: 17px; border-radius: 9px; }
+      .section-heading { margin-top: 48px; }
+      .callout { padding: 17px; }
+      .data-table { min-width: 620px; }
+    }
+
+    @media print {
+      :root { --text: #111; --muted: #444; }
+      body { background: white; color: #111; font-size: 10.5pt; }
+      body::before, #scroll-progress, .sidebar, .back-top, .overview, .footer { display: none !important; }
+      .page-shell { display: block; }
+      .hero { padding: 36pt 0 28pt; border-bottom: 2pt solid #111; }
+      .hero::after { display: none; }
+      .hero h1, .hero-lead, .hero-principle, strong { color: #111; }
+      .eyebrow { color: #111; border-color: #111; background: transparent; }
+      .content { width: 100%; max-width: none; padding: 20pt 0; }
+      .part-heading { break-before: page; color: #111; border: 2pt solid #111; background: #ffcd00; box-shadow: none; }
+      .section-heading { color: #111; }
+      .subsection-heading { color: #5a4800; }
+      .micro-heading { color: #111; }
+      .callout { color: #111; background: #fff9d8; border-color: #c8a000; }
+      .callout strong { color: #111; }
+      .formula { color: #111; background: #fff9d8; border-color: #111; box-shadow: none; }
+      .table-wrap { overflow: visible; border-color: #111; box-shadow: none; }
+      .data-table { min-width: 0; font-size: 8.5pt; }
+      .data-table th { color: #111; }
+      .data-table td { color: #111; border-color: #aaa; }
+      .data-table tr:nth-child(even) td { background: #f6f6f6; }
+      a { text-decoration: none; }
+      h2, h3, h4, h5, table, blockquote { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Document navigation">
+      <div class="brand">
+        <div class="brand-mark">BSCS</div>
+        <div class="brand-text">Behavioral State-Change Selling<small>Unified methodology</small></div>
+      </div>
+      <div class="toc-label">Contents</div>
+      <nav class="toc" id="toc"><a class="toc-part" href="#part-i-what-actually-changes-a-behavioral-state">Part I: What actually changes a behavioral state</a>
+<a class="toc-section" href="#1-a-state-is-not-just-a-stage">1. A state is not just a “stage”</a>
+<a class="toc-section" href="#2-the-state-flip-design-unit">2. The state-flip design unit</a>
+<a class="toc-section" href="#3-the-behavioral-action-model">3. The behavioral action model</a>
+<a class="toc-section" href="#4-post-action-stability">4. Post-action stability</a>
+<a class="toc-part" href="#part-ii-the-state-operating-cycle">Part II: The STATE operating cycle</a>
+<a class="toc-section" href="#5-the-complete-cycle">5. The complete cycle</a>
+<a class="toc-part" href="#part-iii-specify-the-behavior">Part III: Specify the behavior</a>
+<a class="toc-section" href="#6-begin-with-an-observable-behavior">6. Begin with an observable behavior</a>
+<a class="toc-section" href="#7-how-to-specify-the-behavior-correctly">7. How to specify the behavior correctly</a>
+<a class="toc-section" href="#8-define-the-decision-unit">8. Define the decision unit</a>
+<a class="toc-part" href="#part-iv-trace-the-current-state">Part IV: Trace the current state</a>
+<a class="toc-section" href="#9-the-primary-barrier-states">9. The primary barrier states</a>
+<a class="toc-section" href="#10-a-practical-diagnostic-sequence">10. A practical diagnostic sequence</a>
+<a class="toc-part" href="#part-v-the-state-flip-playbooks">Part V: The state-flip playbooks</a>
+<a class="toc-section" href="#11-unaware-self-recognizing">11. Unaware → Self-recognizing</a>
+<a class="toc-section" href="#12-unconcerned-prioritized">12. Unconcerned → Prioritized</a>
+<a class="toc-section" href="#13-misattributing-updated-causal-model">13. Misattributing → Updated causal model</a>
+<a class="toc-section" href="#14-unconvinced-confident-enough-to-proceed">14. Unconvinced → Confident enough to proceed</a>
+<a class="toc-section" href="#15-uncertain-risk-acceptable">15. Uncertain → Risk acceptable</a>
+<a class="toc-section" href="#16-constrained-enabled">16. Constrained → Enabled</a>
+<a class="toc-section" href="#17-uncoordinated-aligned">17. Uncoordinated → Aligned</a>
+<a class="toc-section" href="#18-unprompted-acting">18. Unprompted → Acting</a>
+<a class="toc-section" href="#19-unreinforced-adopted">19. Unreinforced → Adopted</a>
+<a class="toc-part" href="#part-vi-choose-the-intervention-mode">Part VI: Choose the intervention mode</a>
+<a class="toc-section" href="#20-the-four-intervention-modes">20. The four intervention modes</a>
+<a class="toc-part" href="#part-vii-define-the-invariant-behavioral-proposition">Part VII: Define the invariant behavioral proposition</a>
+<a class="toc-section" href="#21-create-the-cross-container-source-of-truth">21. Create the cross-container source of truth</a>
+<a class="toc-part" href="#part-viii-the-operational-behavioral-spine">Part VIII: The operational behavioral spine</a>
+<a class="toc-part" href="#part-ix-how-to-simulate-the-changed-future">Part IX: How to simulate the changed future</a>
+<a class="toc-section" href="#22-the-future-simulation-sequence">22. The future-simulation sequence</a>
+<a class="toc-part" href="#part-x-how-to-establish-value">Part X: How to establish value</a>
+<a class="toc-section" href="#23-value-is-a-comparison-not-a-feature-list">23. Value is a comparison, not a feature list</a>
+<a class="toc-part" href="#part-xi-the-action-ladder">Part XI: The action ladder</a>
+<a class="toc-section" href="#24-match-the-request-to-the-state">24. Match the request to the state</a>
+<a class="toc-part" href="#part-xii-channels-containers-media-and-formats">Part XII: Channels, containers, media, and formats</a>
+<a class="toc-section" href="#25-use-precise-terminology">25. Use precise terminology</a>
+<a class="toc-section" href="#26-definition-of-a-sales-container">26. Definition of a sales container</a>
+<a class="toc-part" href="#part-xiii-container-families-and-how-to-use-them">Part XIII: Container families and how to use them</a>
+<a class="toc-section" href="#27-live-room">27. Live room</a>
+<a class="toc-section" href="#28-virtual-live">28. Virtual live</a>
+<a class="toc-section" href="#29-multi-session">29. Multi-session</a>
+<a class="toc-section" href="#30-asynchronous-and-recorded">30. Asynchronous and recorded</a>
+<a class="toc-section" href="#31-hybrid">31. Hybrid</a>
+<a class="toc-section" href="#32-embedded">32. Embedded</a>
+<a class="toc-section" href="#33-interactive-decision-containers">33. Interactive decision containers</a>
+<a class="toc-part" href="#part-xiv-selecting-the-right-container">Part XIV: Selecting the right container</a>
+<a class="toc-section" href="#34-match-the-transition-to-the-affordance">34. Match the transition to the affordance</a>
+<a class="toc-part" href="#part-xv-the-commercial-transition">Part XV: The commercial transition</a>
+<a class="toc-section" href="#35-how-to-move-from-teaching-to-the-offer">35. How to move from teaching to the offer</a>
+<a class="toc-part" href="#part-xvi-handoffs-and-routing">Part XVI: Handoffs and routing</a>
+<a class="toc-section" href="#36-preserve-the-state-across-containers">36. Preserve the state across containers</a>
+<a class="toc-part" href="#part-xvii-design-the-decision-environment">Part XVII: Design the decision environment</a>
+<a class="toc-section" href="#37-make-the-complete-decision-inspectable">37. Make the complete decision inspectable</a>
+<a class="toc-part" href="#part-xviii-measurement">Part XVIII: Measurement</a>
+<a class="toc-section" href="#38-test-the-state-change-directly">38. Test the state change directly</a>
+<a class="toc-part" href="#part-xix-behavioral-experimentation">Part XIX: Behavioral experimentation</a>
+<a class="toc-section" href="#39-test-mechanisms-not-just-executions">39. Test mechanisms, not just executions</a>
+<a class="toc-section" href="#40-quality-guardrails">40. Quality guardrails</a>
+<a class="toc-part" href="#part-xx-operational-planning-tools">Part XX: Operational planning tools</a>
+<a class="toc-section" href="#41-the-state-flip-brief">41. The state-flip brief</a>
+<a class="toc-section" href="#42-the-complete-campaign-brief">42. The complete campaign brief</a>
+<a class="toc-section" href="#43-the-container-design-brief">43. The container design brief</a>
+<a class="toc-section" href="#44-the-individual-asset-brief">44. The individual asset brief</a>
+<a class="toc-part" href="#part-xxi-worked-cross-container-example">Part XXI: Worked cross-container example</a>
+<a class="toc-section" href="#45-project-delivery-improvement-offer">45. Project-delivery improvement offer</a>
+<a class="toc-part" href="#part-xxii-the-complete-methodology-in-one-statement">Part XXII: The complete methodology in one statement</a></nav>
+      <div class="sidebar-actions">
+        <button class="utility-btn" type="button" onclick="window.print()">Print / PDF</button>
+        <button class="utility-btn" type="button" onclick="document.getElementById('part-v-the-state-flip-playbooks').scrollIntoView()">Playbooks</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero" id="top">
+        <div class="hero-inner">
+          <div class="eyebrow">Complete operational methodology</div>
+          <h1>Behavioral <span>State-Change</span> Selling</h1>
+          <p class="hero-lead">A channel-agnostic 1:many system for diagnosing what prevents action, selecting the mechanism that flips the state, and designing containers that move people to the next reasonable behavior.</p>
+          <div class="hero-rule"></div>
+          <p class="hero-principle">Do not organize selling around content production. Organize it around the <em>behavioral state change</em> each interaction must produce.</p>
+        </div>
+      </header>
+
+      <section class="overview" aria-label="Method overview">
+        <div class="overview-grid">
+          <article class="overview-card"><b>01 · Diagnose</b><strong>Name the blocking state</strong><p>Identify what the person notices, predicts, values, fears, or cannot yet do.</p></article>
+          <article class="overview-card"><b>02 · Flip</b><strong>Choose the causal mechanism</strong><p>Use prediction, contrast, evidence, friction removal, coordination, prompting, or reinforcement.</p></article>
+          <article class="overview-card"><b>03 · Route</b><strong>Test and advance</strong><p>Observe whether the state changed, carry it forward, and assign the next container its job.</p></article>
+        </div>
+      </section>
+
+      <article class="content">
+        
+
+<p><strong>Behavioral State-Change Selling</strong> is a closed-loop system for moving many people from their current decision state to the next reasonable action.</p>
+<p>It is not a universal pitch, a fixed script, or a funnel through which everyone must pass in the same order.</p>
+<p>It is a universal <strong>behavioral architecture</strong> that can be expressed through any 1:many sales container:</p>
+<ul>
+<li>Keynotes, talks, workshops, seminars, masterminds, and live events</li>
+<li>Webinars, virtual workshops, livestreams, and live challenges</li>
+<li>Multi-session bootcamps, summits, launches, and cohort experiences</li>
+<li>Video sales letters, evergreen presentations, recorded modules, and email sequences</li>
+<li>Hybrid events, simulcasts, watch parties, and application rooms</li>
+<li>Podcasts, guest stages, joint ventures, and affiliate presentations</li>
+<li>Sales pages, assessments, calculators, proposals, application flows, and checkout environments</li>
+</ul>
+<p>The central principle is:</p>
+<blockquote class="callout">
+<p><strong>Do not organize selling around content production. Organize it around the behavioral state change each interaction must produce.</strong></p>
+</blockquote>
+<p>The system:</p>
+<ol>
+<li>Specifies the behavior that should occur.</li>
+<li>Diagnoses the state currently preventing it.</li>
+<li>Identifies the psychological or practical mechanism capable of changing that state.</li>
+<li>Builds an intervention around that mechanism.</li>
+<li>Expresses the intervention through the native capabilities of the container.</li>
+<li>Tests whether the state actually changed.</li>
+<li>Routes the person toward the next appropriate state.</li>
+<li>Reinforces the behavior after commitment.</li>
+</ol>
+<h2 class="part-heading" id="part-i-what-actually-changes-a-behavioral-state">Part I: What actually changes a behavioral state</h2>
+<h3 class="section-heading" id="1-a-state-is-not-just-a-stage">1. A state is not just a “stage”</h3>
+<p>A behavioral state is the current configuration of what a person:</p>
+<ul>
+<li>Notices</li>
+<li>Recognizes</li>
+<li>Believes</li>
+<li>Predicts</li>
+<li>Values</li>
+<li>Trusts</li>
+<li>Fears</li>
+<li>Feels capable of doing</li>
+<li>Is socially permitted to do</li>
+<li>Is practically able to do</li>
+<li>Is prepared to do now</li>
+</ul>
+<p>A state changes when one or more of those variables changes enough that a new behavior becomes reasonable.</p>
+<p>For example:</p>
+<ul>
+<li>A person becomes <strong>aware</strong> when a previously unnoticed pattern becomes perceptually salient and personally recognizable.</li>
+<li>A person becomes <strong>concerned</strong> when the pattern is connected to a valued goal, consequence, or trajectory.</li>
+<li>A person changes their <strong>causal model</strong> when the old explanation fails to predict an important result and a better explanation becomes available.</li>
+<li>A person becomes <strong>confident</strong> when the evidence reduces uncertainty about the claim that matters.</li>
+<li>A person becomes <strong>ready</strong> when the downside becomes acceptable relative to the expected value.</li>
+<li>A person becomes <strong>able</strong> when the real friction preventing action is removed.</li>
+<li>A person becomes <strong>aligned</strong> when all necessary stakeholders share enough of the same problem definition, criteria, and action plan.</li>
+<li>A person acts when intention is attached to a clear cue and an executable behavior.</li>
+<li>A person adopts when early experience confirms expectations and produces progress.</li>
+</ul>
+<p>“Reframe the problem” is therefore not a mechanism.</p>
+<p>A reframe is an intended outcome. The mechanism that creates it may be:</p>
+<ul>
+<li>Prediction error</li>
+<li>Contrast between explanations</li>
+<li>Counterfactual comparison</li>
+<li>Causal demonstration</li>
+<li>Guided self-diagnosis</li>
+<li>Analogical transfer</li>
+<li>A changed reference point</li>
+<li>A personally generated inference</li>
+</ul>
+<p>Likewise:</p>
+<ul>
+<li>A story is a <strong>format</strong>, not a mechanism.</li>
+<li>A testimonial is a <strong>format</strong>, not a mechanism.</li>
+<li>A webinar is a <strong>container</strong>, not a mechanism.</li>
+<li>A demonstration is a <strong>format</strong> that may create confidence if it makes the uncertain mechanism observable.</li>
+<li>A case study may create confidence if the case is causally similar to the audience’s situation.</li>
+<li>A story may create relevance if it enables the person to simulate their own experience.</li>
+<li>A guarantee may reduce risk if it meaningfully limits the downside the person fears.</li>
+</ul>
+<p>The methodology must always answer:</p>
+<blockquote class="callout">
+<p><strong>What variable is changing, and by what causal route will this intervention change it?</strong></p>
+</blockquote>
+<h3 class="section-heading" id="2-the-state-flip-design-unit">2. The state-flip design unit</h3>
+<p>Every meaningful sales intervention should contain seven elements.</p>
+<h4 class="subsection-heading" id="1-current-state-signature">1. Current-state signature</h4>
+<p>What observable evidence indicates the person is in this state?</p>
+<h4 class="subsection-heading" id="2-target-state-definition">2. Target-state definition</h4>
+<p>What must the person notice, predict, believe, value, accept, or be able to do afterward?</p>
+<h4 class="subsection-heading" id="3-blocking-mechanism">3. Blocking mechanism</h4>
+<p>Why does the current state persist?</p>
+<h4 class="subsection-heading" id="4-state-flip-mechanism">4. State-flip mechanism</h4>
+<p>What psychological, informational, social, or practical process can change it?</p>
+<h4 class="subsection-heading" id="5-intervention">5. Intervention</h4>
+<p>What will the person actually see, hear, calculate, compare, predict, practice, or experience?</p>
+<h4 class="subsection-heading" id="6-transition-test">6. Transition test</h4>
+<p>What behavior would indicate that the state changed?</p>
+<h4 class="subsection-heading" id="7-routing-rule">7. Routing rule</h4>
+<p>What should happen next if the state changed—and what should happen if it did not?</p>
+<p>A state-change instruction is incomplete unless all seven are specified.</p>
+<h3 class="section-heading" id="3-the-behavioral-action-model">3. The behavioral action model</h3>
+<p>A person becomes likely to act when five conditions converge:</p>
+<div aria-label="Probability of action in context is proportional to relevance multiplied by expected value multiplied by confidence multiplied by feasibility multiplied by timely prompt." class="formula" role="img">
+P(Action in Context) ∝ Relevance × Expected Value × Confidence × Feasibility × Timely Prompt
+</div>
+<p>This is a design heuristic, not a literal psychological equation.</p>
+<p>Its practical implication is that these conditions behave somewhat multiplicatively.</p>
+<ul>
+<li>High value cannot fully compensate for zero confidence.</li>
+<li>Strong confidence cannot compensate for impossibility.</li>
+<li>Ease cannot make an irrelevant outcome attractive.</li>
+<li>Motivation may not produce action without a usable prompt.</li>
+<li>Urgency may create pressure without action if the downside remains unacceptable.</li>
+</ul>
+<p>The system should therefore identify and change the <strong>dominant behavioral bottleneck</strong>, not indiscriminately add more persuasion.</p>
+<h4 class="subsection-heading" id="the-five-action-conditions">The five action conditions</h4>
+<h5 class="micro-heading" id="relevance">Relevance</h5>
+<blockquote class="callout">
+<p>“This concerns me in this situation.”</p>
+</blockquote>
+<h5 class="micro-heading" id="expected-value">Expected value</h5>
+<blockquote class="callout">
+<p>“Changing is more worthwhile than the realistic alternatives.”</p>
+</blockquote>
+<h5 class="micro-heading" id="confidence">Confidence</h5>
+<blockquote class="callout">
+<p>“I believe this can work under conditions like mine.”</p>
+</blockquote>
+<h5 class="micro-heading" id="feasibility">Feasibility</h5>
+<blockquote class="callout">
+<p>“I can actually do this within my constraints.”</p>
+</blockquote>
+<h5 class="micro-heading" id="timely-prompt">Timely prompt</h5>
+<blockquote class="callout">
+<p>“This is the moment, and I know exactly what to do.”</p>
+</blockquote>
+<h3 class="section-heading" id="4-post-action-stability">4. Post-action stability</h3>
+<p>Conversion is not the end of the behavioral process.</p>
+<p>Continued behavior depends on:</p>
+<div aria-label="Probability of continued behavior is proportional to expectation fit multiplied by early progress multiplied by support multiplied by recovery capacity." class="formula" role="img">
+P(Continued Behavior) ∝ Expectation Fit × Early Progress × Support × Recovery Capacity
+</div>
+<p>A person may purchase and still:</p>
+<ul>
+<li>Delay implementation</li>
+<li>Cancel</li>
+<li>Fail to use the product</li>
+<li>Become discouraged</li>
+<li>Regret the decision</li>
+<li>Abandon after an error</li>
+<li>Fail to involve necessary stakeholders</li>
+</ul>
+<p>The real objective is not merely a transaction.</p>
+<p>It is a <strong>successful and stable behavioral transition</strong>.</p>
+<h2 class="part-heading" id="part-ii-the-state-operating-cycle">Part II: The STATE operating cycle</h2>
+<h3 class="section-heading" id="5-the-complete-cycle">5. The complete cycle</h3>
+<p>Behavioral State-Change Selling operates through five recurring activities.</p>
+<h4 class="subsection-heading" id="s-specify-the-behavior"><strong>S — Specify the behavior</strong></h4>
+<p>Define the person, situation, current behavior, target behavior, context, and immediate post-action experience.</p>
+<h4 class="subsection-heading" id="t-trace-the-current-state"><strong>T — Trace the current state</strong></h4>
+<p>Diagnose what currently prevents the next behavior.</p>
+<h4 class="subsection-heading" id="a-architect-the-transition"><strong>A — Architect the transition</strong></h4>
+<p>Choose the mechanism capable of changing that state and build the intervention.</p>
+<h4 class="subsection-heading" id="t-translate-into-channels-and-containers"><strong>T — Translate into channels and containers</strong></h4>
+<p>Express the intervention through the affordances of the chosen 1:many environment.</p>
+<h4 class="subsection-heading" id="e-evaluate-route-and-reinforce"><strong>E — Evaluate, route, and reinforce</strong></h4>
+<p>Test whether the state changed, direct the person appropriately, and stabilize completed actions.</p>
+<div class="formula">Specify → Trace → Architect → Translate → Evaluate → Route or Reinforce</div>
+<h2 class="part-heading" id="part-iii-specify-the-behavior">Part III: Specify the behavior</h2>
+<h3 class="section-heading" id="6-begin-with-an-observable-behavior">6. Begin with an observable behavior</h3>
+<p>Do not begin with:</p>
+<ul>
+<li>Build awareness</li>
+<li>Communicate our value</li>
+<li>Tell our story</li>
+<li>Establish authority</li>
+<li>Educate the market</li>
+<li>Generate excitement</li>
+<li>Increase engagement</li>
+</ul>
+<p>These are communication ambitions, not behavioral specifications.</p>
+<p>A usable behavioral objective defines:</p>
+<ol>
+<li>Who should act</li>
+<li>Under what situation</li>
+<li>What they currently do instead</li>
+<li>What observable action should occur</li>
+<li>When and where it should occur</li>
+<li>What should happen immediately afterward</li>
+</ol>
+<p>Use this structure:</p>
+<blockquote class="callout">
+<p>When <strong>[person or decision group]</strong> encounters <strong>[specific situation]</strong>, they currently <strong>[status-quo behavior]</strong>. We need them to <strong>[observable next action]</strong> within <strong>[context or timeframe]</strong>, after which they should immediately experience <strong>[feedback, progress, or benefit]</strong>.</p>
+</blockquote>
+<p>Example:</p>
+<blockquote class="callout">
+<p>When a department leader realizes missed deadlines are becoming systematic, they currently discuss the problem informally and ask the team to increase effort. We need them to complete a six-question workflow diagnostic and book a 20-minute review. Immediately afterward, they should receive a visual diagnosis of the most likely constraint.</p>
+</blockquote>
+<p>That is more designable than:</p>
+<blockquote class="callout">
+<p>“Get department leaders to buy our productivity platform.”</p>
+</blockquote>
+<h3 class="section-heading" id="7-how-to-specify-the-behavior-correctly">7. How to specify the behavior correctly</h3>
+<h4 class="subsection-heading" id="step-1-name-the-triggering-situation">Step 1: Name the triggering situation</h4>
+<p>Do not target a general identity when a specific moment is available.</p>
+<p>Weak:</p>
+<blockquote class="callout">
+<p>“Operations leaders.”</p>
+</blockquote>
+<p>Stronger:</p>
+<blockquote class="callout">
+<p>“Operations leaders whose projects appear on schedule until the final two weeks.”</p>
+</blockquote>
+<p>The situation creates behavioral relevance.</p>
+<h4 class="subsection-heading" id="step-2-describe-the-current-behavior">Step 2: Describe the current behavior</h4>
+<p>Identify what people currently do instead of the desired action.</p>
+<p>Examples:</p>
+<ul>
+<li>Ask the team to work harder</li>
+<li>Delay the decision</li>
+<li>Search for more information</li>
+<li>Discuss the problem informally</li>
+<li>Compare providers without criteria</li>
+<li>Begin an application but abandon it</li>
+<li>Purchase but postpone setup</li>
+</ul>
+<h4 class="subsection-heading" id="step-3-choose-one-observable-next-action">Step 3: Choose one observable next action</h4>
+<p>The action must be something that can occur or not occur.</p>
+<p>Weak:</p>
+<blockquote class="callout">
+<p>“Understand our value.”</p>
+</blockquote>
+<p>Stronger:</p>
+<blockquote class="callout">
+<p>“Complete the comparison worksheet.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="step-4-set-an-appropriate-commitment-size">Step 4: Set an appropriate commitment size</h4>
+<p>Match the action to the person’s current state.</p>
+<p>A cold audience may inspect an example.</p>
+<p>A problem-aware audience may complete an assessment.</p>
+<p>A decision-ready audience may apply or purchase.</p>
+<h4 class="subsection-heading" id="step-5-define-the-immediate-payoff">Step 5: Define the immediate payoff</h4>
+<p>The action should lead to something useful:</p>
+<ul>
+<li>A result</li>
+<li>A diagnosis</li>
+<li>A recommendation</li>
+<li>A preview</li>
+<li>A saved configuration</li>
+<li>A clear next step</li>
+<li>A small successful use</li>
+</ul>
+<p>This reduces the perception that the action exists only for the seller’s benefit.</p>
+<h3 class="section-heading" id="8-define-the-decision-unit">8. Define the decision unit</h3>
+<p>The audience receiving the presentation may not be the complete decision unit.</p>
+<p>A decision may involve:</p>
+<ul>
+<li>User</li>
+<li>Payer</li>
+<li>Champion</li>
+<li>Economic buyer</li>
+<li>Technical evaluator</li>
+<li>Approver</li>
+<li>Procurement</li>
+<li>Spouse or partner</li>
+<li>Implementation team</li>
+<li>Executive sponsor</li>
+</ul>
+<p>Identify:</p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Role</th>
+<th>Required state change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Person experiencing the problem</td>
+<td>Recognition and significance</td>
+</tr>
+<tr>
+<td>Champion</td>
+<td>Confidence and internal justification</td>
+</tr>
+<tr>
+<td>Economic buyer</td>
+<td>Expected value and downside clarity</td>
+</tr>
+<tr>
+<td>Technical evaluator</td>
+<td>Mechanism and implementation confidence</td>
+</tr>
+<tr>
+<td>User</td>
+<td>Self-efficacy and effort acceptability</td>
+</tr>
+<tr>
+<td>Approver</td>
+<td>Risk, policy, and accountability clarity</td>
+</tr>
+<tr>
+<td>Implementation owner</td>
+<td>Feasibility and role clarity</td>
+</tr>
+</tbody>
+</table></div>
+<p>A system that changes only the presenter’s audience but ignores the rest of the decision unit may produce enthusiasm without action.</p>
+<h2 class="part-heading" id="part-iv-trace-the-current-state">Part IV: Trace the current state</h2>
+<h3 class="section-heading" id="9-the-primary-barrier-states">9. The primary barrier states</h3>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Current state</th>
+<th>What is preventing action</th>
+<th>Required transition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unaware</strong></td>
+<td>The pattern is not noticed or recognized</td>
+<td>Make it salient and self-relevant</td>
+</tr>
+<tr>
+<td><strong>Unconcerned</strong></td>
+<td>The pattern is noticed but tolerated</td>
+<td>Connect it to a valued consequence or trajectory</td>
+</tr>
+<tr>
+<td><strong>Misattributing</strong></td>
+<td>The person uses an incomplete causal model</td>
+<td>Replace it with a more predictive model</td>
+</tr>
+<tr>
+<td><strong>Unconvinced</strong></td>
+<td>The claim is understood but insufficiently believed</td>
+<td>Resolve the specific evidentiary uncertainty</td>
+</tr>
+<tr>
+<td><strong>Uncertain</strong></td>
+<td>The person believes it may work but fears the downside</td>
+<td>Make the risk bounded, inspectable, or controllable</td>
+</tr>
+<tr>
+<td><strong>Constrained</strong></td>
+<td>The person intends to act but lacks capacity or opportunity</td>
+<td>Remove structural friction and increase capability</td>
+</tr>
+<tr>
+<td><strong>Uncoordinated</strong></td>
+<td>Multiple people are not aligned</td>
+<td>Create common knowledge, criteria, roles, and commitments</td>
+</tr>
+<tr>
+<td><strong>Unprompted</strong></td>
+<td>Intention exists but is not initiated</td>
+<td>Attach the behavior to a clear, timely cue</td>
+</tr>
+<tr>
+<td><strong>Unreinforced</strong></td>
+<td>The person acted but has not experienced progress</td>
+<td>Confirm the decision and produce an early win</td>
+</tr>
+</tbody>
+</table></div>
+<p>These states can coexist.</p>
+<p>The task is to identify the <strong>dominant barrier</strong>: the state whose change would most increase the likelihood of the next behavior.</p>
+<h3 class="section-heading" id="10-a-practical-diagnostic-sequence">10. A practical diagnostic sequence</h3>
+<p>Ask the following questions in order.</p>
+<h4 class="subsection-heading" id="1-do-they-recognize-the-situation">1. Do they recognize the situation?</h4>
+<p>No → <strong>Unaware</strong></p>
+<p>Yes → Continue.</p>
+<h4 class="subsection-heading" id="2-do-they-believe-it-matters-enough-to-address">2. Do they believe it matters enough to address?</h4>
+<p>No → <strong>Unconcerned</strong></p>
+<p>Yes → Continue.</p>
+<h4 class="subsection-heading" id="3-do-they-understand-why-it-happens">3. Do they understand why it happens?</h4>
+<p>No, or they use an unhelpful explanation → <strong>Misattributing</strong></p>
+<p>Yes → Continue.</p>
+<h4 class="subsection-heading" id="4-do-they-believe-the-proposed-mechanism-or-outcome">4. Do they believe the proposed mechanism or outcome?</h4>
+<p>No → <strong>Unconvinced</strong></p>
+<p>Yes → Continue.</p>
+<h4 class="subsection-heading" id="5-do-they-regard-the-downside-as-acceptable">5. Do they regard the downside as acceptable?</h4>
+<p>No → <strong>Uncertain</strong></p>
+<p>Yes → Continue.</p>
+<h4 class="subsection-heading" id="6-can-they-practically-complete-the-action">6. Can they practically complete the action?</h4>
+<p>No → <strong>Constrained</strong></p>
+<p>Yes → Continue.</p>
+<h4 class="subsection-heading" id="7-are-all-required-people-aligned">7. Are all required people aligned?</h4>
+<p>No → <strong>Uncoordinated</strong></p>
+<p>Yes → Continue.</p>
+<h4 class="subsection-heading" id="8-is-there-a-clear-cue-to-act-now">8. Is there a clear cue to act now?</h4>
+<p>No → <strong>Unprompted</strong></p>
+<p>Yes → Continue.</p>
+<h4 class="subsection-heading" id="9-have-they-acted-but-failed-to-progress">9. Have they acted but failed to progress?</h4>
+<p>Yes → <strong>Unreinforced</strong></p>
+<p>This sequence is diagnostic, not necessarily chronological. A person may need several interventions at once, but one should usually be treated as primary.</p>
+<h2 class="part-heading" id="part-v-the-state-flip-playbooks">Part V: The state-flip playbooks</h2>
+<h3 class="section-heading" id="11-unaware-self-recognizing">11. Unaware → Self-recognizing</h3>
+<h4 class="subsection-heading" id="current-state-signature">Current-state signature</h4>
+<p>The person:</p>
+<ul>
+<li>Does not notice the pattern</li>
+<li>Treats each incident as unrelated</li>
+<li>Uses a broad label that hides the mechanism</li>
+<li>Does not identify as someone affected</li>
+<li>Ignores generic problem statements</li>
+<li>Fails to connect the issue to the relevant moment</li>
+</ul>
+<h4 class="subsection-heading" id="what-must-change">What must change</h4>
+<p>A previously unnoticed pattern must become:</p>
+<ol>
+<li>Perceptually salient</li>
+<li>Categorized</li>
+<li>Personally recognizable</li>
+<li>Connected to a current situation</li>
+</ol>
+<p>The target internal response is:</p>
+<blockquote class="callout">
+<p>“That pattern is occurring here.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="what-flips-the-state">What flips the state</h4>
+<h5 class="micro-heading" id="situational-cueing">Situational cueing</h5>
+<p>People are more likely to recognize a problem when it is presented in the context in which they encounter it.</p>
+<p>Do not begin with the category.</p>
+<p>Begin with the moment.</p>
+<h5 class="micro-heading" id="symptom-clustering">Symptom clustering</h5>
+<p>One symptom may feel incidental. Several related symptoms create a recognizable pattern.</p>
+<h5 class="micro-heading" id="self-reference">Self-reference</h5>
+<p>The person must compare the description with their own experience.</p>
+<h5 class="micro-heading" id="contrast">Contrast</h5>
+<p>A difference between expected and observed experience draws attention to the pattern.</p>
+<h5 class="micro-heading" id="classification">Classification</h5>
+<p>Giving the pattern a usable label makes it easier to detect again.</p>
+<h4 class="subsection-heading" id="how-to-execute-it">How to execute it</h4>
+<p>Use the sequence:</p>
+<h5 class="micro-heading" id="1-name-the-moment">1. Name the moment</h5>
+<blockquote class="callout">
+<p>“When a project looks healthy until the final two weeks…”</p>
+</blockquote>
+<h5 class="micro-heading" id="2-describe-two-or-three-observable-signs">2. Describe two or three observable signs</h5>
+<blockquote class="callout">
+<p>“Tasks are being completed, status reports remain green, and then several dependencies surface at once.”</p>
+</blockquote>
+<h5 class="micro-heading" id="3-contrast-the-signs-with-the-expected-pattern">3. Contrast the signs with the expected pattern</h5>
+<blockquote class="callout">
+<p>“A genuinely healthy project should become more predictable as it progresses, not less.”</p>
+</blockquote>
+<h5 class="micro-heading" id="4-invite-self-classification">4. Invite self-classification</h5>
+<blockquote class="callout">
+<p>“Which pattern best describes your projects: early visibility, late dependency discovery, or persistent capacity shortage?”</p>
+</blockquote>
+<h5 class="micro-heading" id="5-give-the-pattern-a-useful-name">5. Give the pattern a useful name</h5>
+<blockquote class="callout">
+<p>“Late dependency discovery.”</p>
+</blockquote>
+<p>The complete recognition formula is:</p>
+<blockquote class="callout">
+<p><strong>Moment → Symptoms → Contrast → Self-classification → Label</strong></p>
+</blockquote>
+<h4 class="subsection-heading" id="transition-evidence">Transition evidence</h4>
+<p>Recognition has occurred when the person can:</p>
+<ul>
+<li>Select the relevant situation</li>
+<li>Name the pattern in their own words</li>
+<li>Identify examples from their experience</li>
+<li>Begin a diagnostic</li>
+<li>Distinguish the pattern from alternatives</li>
+</ul>
+<p>A view, click, or emotional reaction alone does not prove recognition.</p>
+<h4 class="subsection-heading" id="common-failure">Common failure</h4>
+<h5 class="micro-heading" id="failure-broad-problem-language">Failure: Broad problem language</h5>
+<blockquote class="callout">
+<p>“Are you struggling with productivity?”</p>
+</blockquote>
+<p>This requires the audience to perform too much interpretation.</p>
+<h5 class="micro-heading" id="correction">Correction</h5>
+<p>Describe the exact moment and observable signs.</p>
+<h3 class="section-heading" id="12-unconcerned-prioritized">12. Unconcerned → Prioritized</h3>
+<h4 class="subsection-heading" id="current-state-signature-2">Current-state signature</h4>
+<p>The person:</p>
+<ul>
+<li>Recognizes the issue but tolerates it</li>
+<li>Believes the cost is minor</li>
+<li>Thinks it can be addressed later</li>
+<li>Sees more important priorities</li>
+<li>Treats the status quo as neutral</li>
+<li>Believes the issue is inconvenient but not consequential</li>
+</ul>
+<h4 class="subsection-heading" id="what-must-change-2">What must change</h4>
+<p>The issue must become connected to:</p>
+<ul>
+<li>A valued goal</li>
+<li>A meaningful consequence</li>
+<li>A worsening trajectory</li>
+<li>A foregone opportunity</li>
+<li>A loss of control</li>
+<li>A decision window</li>
+</ul>
+<p>The target internal response is:</p>
+<blockquote class="callout">
+<p>“Continuing as I am has a meaningful cost, and changing this deserves priority.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="what-flips-the-state-2">What flips the state</h4>
+<h5 class="micro-heading" id="goal-linkage">Goal linkage</h5>
+<p>The issue matters when it is connected to an outcome the person already values.</p>
+<h5 class="micro-heading" id="reference-point-change">Reference-point change</h5>
+<p>The status quo may appear acceptable only because it is being compared with nothing.</p>
+<p>Compare it with:</p>
+<ul>
+<li>A realistic alternative</li>
+<li>A desired standard</li>
+<li>A prior baseline</li>
+<li>A future trajectory</li>
+</ul>
+<h5 class="micro-heading" id="cumulative-consequence">Cumulative consequence</h5>
+<p>A small repeated cost can become meaningful when aggregated.</p>
+<h5 class="micro-heading" id="opportunity-cost-visibility">Opportunity-cost visibility</h5>
+<p>The person may not act because the benefits they are foregoing are invisible.</p>
+<h5 class="micro-heading" id="proximity">Proximity</h5>
+<p>Consequences become more actionable when translated into the person’s actual decisions, time, money, customers, or workload.</p>
+<h5 class="micro-heading" id="efficacy-pairing">Efficacy pairing</h5>
+<p>Consequence without a controllable response can create avoidance. The person must see that action is possible.</p>
+<h4 class="subsection-heading" id="how-to-execute-it-2">How to execute it</h4>
+<p>Use the sequence:</p>
+<h5 class="micro-heading" id="1-establish-the-current-baseline">1. Establish the current baseline</h5>
+<blockquote class="callout">
+<p>“How often are dependencies discovered in the final two weeks?”</p>
+</blockquote>
+<h5 class="micro-heading" id="2-convert-the-pattern-into-a-repeated-consequence">2. Convert the pattern into a repeated consequence</h5>
+<blockquote class="callout">
+<p>“Each late discovery creates an average of three additional handoffs.”</p>
+</blockquote>
+<h5 class="micro-heading" id="3-aggregate-the-trajectory">3. Aggregate the trajectory</h5>
+<p>A practical design calculation is:</p>
+<div class="formula">Status-Quo Burden = Frequency × Impact per occurrence × Time horizon + Opportunity cost</div>
+<p>This does not need to be financial. The impact may be:</p>
+<ul>
+<li>Delay</li>
+<li>Rework</li>
+<li>Lost confidence</li>
+<li>Staff burnout</li>
+<li>Customer dissatisfaction</li>
+<li>Missed capacity</li>
+<li>Political cost</li>
+</ul>
+<h5 class="micro-heading" id="4-connect-it-to-an-already-valued-goal">4. Connect it to an already valued goal</h5>
+<blockquote class="callout">
+<p>“The issue is not simply late projects. It prevents the team from committing credibly to new work.”</p>
+</blockquote>
+<h5 class="micro-heading" id="5-compare-the-available-futures">5. Compare the available futures</h5>
+<ul>
+<li>Continue the current response</li>
+<li>Change the mechanism</li>
+<li>Delay for a defined period</li>
+</ul>
+<h5 class="micro-heading" id="6-show-one-controllable-step">6. Show one controllable step</h5>
+<blockquote class="callout">
+<p>“The first step is not a company-wide transformation. It is mapping where dependencies first become visible.”</p>
+</blockquote>
+<p>The priority formula is:</p>
+<blockquote class="callout">
+<p><strong>Baseline → Repeated consequence → Trajectory → Valued goal → Controllable step</strong></p>
+</blockquote>
+<h4 class="subsection-heading" id="transition-evidence-2">Transition evidence</h4>
+<p>Prioritization has occurred when the person:</p>
+<ul>
+<li>Invests time in diagnosis</li>
+<li>Calculates the consequence</li>
+<li>Moves the issue higher in a ranking</li>
+<li>Allocates attention or resources</li>
+<li>Invites another stakeholder</li>
+<li>Chooses a next step rather than simply agreeing</li>
+</ul>
+<h4 class="subsection-heading" id="common-failure-2">Common failure</h4>
+<h5 class="micro-heading" id="failure-agitating-pain-without-efficacy">Failure: Agitating pain without efficacy</h5>
+<p>This may produce fear, defensiveness, or avoidance.</p>
+<h5 class="micro-heading" id="correction-2">Correction</h5>
+<p>Pair consequence with a credible and proportionate path to control.</p>
+<h3 class="section-heading" id="13-misattributing-updated-causal-model">13. Misattributing → Updated causal model</h3>
+<h4 class="subsection-heading" id="current-state-signature-3">Current-state signature</h4>
+<p>The person:</p>
+<ul>
+<li>Recognizes the problem</li>
+<li>Wants a different outcome</li>
+<li>Uses an explanation that leads to ineffective action</li>
+<li>Repeats interventions that do not change the result</li>
+<li>Explains contradictory evidence as isolated exceptions</li>
+<li>Believes the problem is caused by the wrong variable</li>
+</ul>
+<h4 class="subsection-heading" id="what-must-change-3">What must change</h4>
+<p>The person must stop using the old model as the primary explanation and adopt a model that:</p>
+<ul>
+<li>Explains the current pattern better</li>
+<li>Predicts future outcomes better</li>
+<li>Identifies a controllable variable</li>
+<li>Leads to a different action</li>
+</ul>
+<p>The target internal response is:</p>
+<blockquote class="callout">
+<p>“The problem behaves differently than I thought, and this explanation better accounts for what I am seeing.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="what-flips-the-state-3">What flips the state</h4>
+<h5 class="micro-heading" id="prediction-elicitation">Prediction elicitation</h5>
+<p>An existing model is difficult to revise if it remains implicit.</p>
+<p>The audience must first express or mentally generate what the old model predicts.</p>
+<h5 class="micro-heading" id="diagnostic-prediction-error">Diagnostic prediction error</h5>
+<p>The audience encounters an outcome the old model should not have produced.</p>
+<p>The discrepancy must distinguish between explanations, not merely surprise.</p>
+<h5 class="micro-heading" id="causal-contrast">Causal contrast</h5>
+<p>The person compares:</p>
+<ul>
+<li>What the old model predicts</li>
+<li>What actually occurred</li>
+<li>What the new model predicts</li>
+</ul>
+<h5 class="micro-heading" id="model-replacement">Model replacement</h5>
+<p>Removing confidence in the old model is insufficient. A usable alternative must be supplied.</p>
+<h5 class="micro-heading" id="self-application">Self-application</h5>
+<p>The person applies the new model to their own situation.</p>
+<h5 class="micro-heading" id="novel-prediction">Novel prediction</h5>
+<p>The new model becomes credible when it helps the person correctly predict a second case.</p>
+<h4 class="subsection-heading" id="how-to-execute-it-3">How to execute it</h4>
+<p>Use the six-step belief-update loop.</p>
+<h5 class="micro-heading" id="1-elicit-the-current-prediction">1. Elicit the current prediction</h5>
+<blockquote class="callout">
+<p>“If insufficient effort is the primary cause, what should happen when the team increases activity?”</p>
+</blockquote>
+<h5 class="micro-heading" id="2-reveal-an-observable-result">2. Reveal an observable result</h5>
+<blockquote class="callout">
+<p>“Activity increased by 30%, but completion time became less predictable.”</p>
+</blockquote>
+<h5 class="micro-heading" id="3-make-the-discrepancy-explicit">3. Make the discrepancy explicit</h5>
+<blockquote class="callout">
+<p>“The result moved in the opposite direction from what the effort explanation predicts.”</p>
+</blockquote>
+<p>Do not assume the audience will identify the contradiction unaided.</p>
+<h5 class="micro-heading" id="4-supply-a-better-causal-model">4. Supply a better causal model</h5>
+<blockquote class="callout">
+<p>“More activity increased work in progress. That caused more dependencies to remain hidden until late in the process.”</p>
+</blockquote>
+<p>A useful causal explanation contains:</p>
+<ul>
+<li>The relevant variables</li>
+<li>The relationship between them</li>
+<li>The feedback loop</li>
+<li>The boundary conditions</li>
+<li>The result it predicts</li>
+</ul>
+<h5 class="micro-heading" id="5-let-the-person-apply-the-model">5. Let the person apply the model</h5>
+<blockquote class="callout">
+<p>“Look at your last delayed project. Did activity decline, or did unfinished work and late dependencies increase?”</p>
+</blockquote>
+<h5 class="micro-heading" id="6-test-the-model-on-a-novel-case">6. Test the model on a novel case</h5>
+<blockquote class="callout">
+<p>“If the new model is correct, what should happen when active work is reduced and dependencies are surfaced earlier?”</p>
+</blockquote>
+<p>The reframe formula is:</p>
+<blockquote class="callout">
+<p><strong>Prediction → Observation → Explicit discrepancy → Alternative mechanism → Self-application → Novel prediction</strong></p>
+</blockquote>
+<p>That is what actually creates a reframe.</p>
+<h4 class="subsection-heading" id="identity-safe-updating">Identity-safe updating</h4>
+<p>People may defend an old model because it protects:</p>
+<ul>
+<li>Competence</li>
+<li>Status</li>
+<li>Moral identity</li>
+<li>Group membership</li>
+<li>Past decisions</li>
+</ul>
+<p>Use language that preserves dignity:</p>
+<blockquote class="callout">
+<p>“The previous response was reasonable given the information available. The difficulty is that the visible symptom points attention toward effort, while the actual constraint remains hidden.”</p>
+</blockquote>
+<p>This makes updating less socially and psychologically expensive.</p>
+<h4 class="subsection-heading" id="transition-evidence-3">Transition evidence</h4>
+<p>The model has changed when the person can:</p>
+<ul>
+<li>Explain the mechanism in their own words</li>
+<li>Apply it to a new example</li>
+<li>Make a different prediction</li>
+<li>Select a different intervention</li>
+<li>Identify why the previous response underperformed</li>
+</ul>
+<p>Repeating the seller’s terminology demonstrates recall, not necessarily model change.</p>
+<h4 class="subsection-heading" id="common-failure-3">Common failure</h4>
+<h5 class="micro-heading" id="failure-declaring-a-contrarian-reframe">Failure: Declaring a contrarian reframe</h5>
+<blockquote class="callout">
+<p>“It is not X. It is Y.”</p>
+</blockquote>
+<p>Without prediction, evidence, and causal explanation, this is merely a competing assertion.</p>
+<h5 class="micro-heading" id="correction-3">Correction</h5>
+<p>Make the old and new models generate different observable predictions.</p>
+<h3 class="section-heading" id="14-unconvinced-confident-enough-to-proceed">14. Unconvinced → Confident enough to proceed</h3>
+<h4 class="subsection-heading" id="current-state-signature-4">Current-state signature</h4>
+<p>The person:</p>
+<ul>
+<li>Understands the proposition</li>
+<li>Accepts that the problem matters</li>
+<li>Remains doubtful about a specific claim</li>
+<li>Requests evidence</li>
+<li>Consumes proof without acting</li>
+<li>Treats cases as exceptions</li>
+<li>Questions fit, performance, provider competence, or self-efficacy</li>
+</ul>
+<h4 class="subsection-heading" id="what-must-change-4">What must change</h4>
+<p>The person does not need certainty.</p>
+<p>They need sufficient confidence that:</p>
+<ul>
+<li>The mechanism is plausible</li>
+<li>The expected outcome is credible</li>
+<li>The evidence applies under relevant conditions</li>
+<li>The provider can deliver</li>
+<li>They or their team can succeed</li>
+</ul>
+<p>The target internal response is:</p>
+<blockquote class="callout">
+<p>“There is enough credible, relevant evidence to justify the next step.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="what-flips-the-state-4">What flips the state</h4>
+<h5 class="micro-heading" id="uncertainty-decomposition">Uncertainty decomposition</h5>
+<p>“Not convinced” is too broad.</p>
+<p>Identify whether the person doubts:</p>
+<ul>
+<li>The causal explanation</li>
+<li>Product capability</li>
+<li>Outcome magnitude</li>
+<li>Fit</li>
+<li>Provider reliability</li>
+<li>Implementation</li>
+<li>Their own ability</li>
+<li>Social acceptance</li>
+</ul>
+<h5 class="micro-heading" id="diagnostic-evidence">Diagnostic evidence</h5>
+<p>Evidence changes confidence when it is capable of distinguishing the claim from alternatives.</p>
+<h5 class="micro-heading" id="observability">Observability</h5>
+<p>Confidence increases when the person can see the mechanism or outcome rather than merely hear a claim.</p>
+<h5 class="micro-heading" id="causal-similarity">Causal similarity</h5>
+<p>A case is persuasive when its conditions resemble the buyer’s relevant constraints.</p>
+<h5 class="micro-heading" id="active-verification">Active verification</h5>
+<p>Letting the person test, simulate, inspect, or reproduce the result is stronger than passive proof consumption.</p>
+<h5 class="micro-heading" id="boundary-transparency">Boundary transparency</h5>
+<p>Confidence often rises when limitations are stated clearly because the claim becomes more calibrated.</p>
+<h4 class="subsection-heading" id="how-to-execute-it-4">How to execute it</h4>
+<h5 class="micro-heading" id="1-identify-the-exact-doubt">1. Identify the exact doubt</h5>
+<p>Ask or infer:</p>
+<blockquote class="callout">
+<p>“Which part would need to be true for this to become a reasonable next step?”</p>
+</blockquote>
+<p>Possible answers:</p>
+<ul>
+<li>“It must work with our existing process.”</li>
+<li>“It must not create substantial implementation work.”</li>
+<li>“The result must appear within this planning cycle.”</li>
+</ul>
+<h5 class="micro-heading" id="2-match-the-evidence-to-the-doubt">2. Match the evidence to the doubt</h5>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Specific doubt</th>
+<th>Best proof mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Is the explanation correct?”</td>
+<td>Diagnostic comparison or causal demonstration</td>
+</tr>
+<tr>
+<td>“Can the solution do it?”</td>
+<td>Live or recorded product demonstration</td>
+</tr>
+<tr>
+<td>“Will it work in my conditions?”</td>
+<td>Causally similar case with constraints exposed</td>
+</tr>
+<tr>
+<td>“Can this provider execute?”</td>
+<td>Process transparency, operational evidence, references</td>
+</tr>
+<tr>
+<td>“Can my team use it?”</td>
+<td>Guided trial, sample workflow, onboarding experience</td>
+</tr>
+<tr>
+<td>“What are they hiding?”</td>
+<td>Limitations, exclusions, failure conditions</td>
+</tr>
+<tr>
+<td>“Will others support this?”</td>
+<td>Stakeholder-relevant evidence and adoption path</td>
+</tr>
+</tbody>
+</table></div>
+<h5 class="micro-heading" id="3-make-the-proof-inspectable">3. Make the proof inspectable</h5>
+<p>Do not merely state the outcome.</p>
+<p>Show:</p>
+<ul>
+<li>Starting condition</li>
+<li>Intervention</li>
+<li>Process</li>
+<li>Time period</li>
+<li>Constraints</li>
+<li>Result</li>
+<li>Remaining uncertainty</li>
+</ul>
+<h5 class="micro-heading" id="4-allow-active-verification">4. Allow active verification</h5>
+<p>Examples:</p>
+<ul>
+<li>Run the assessment</li>
+<li>Use sample data</li>
+<li>Test one workflow</li>
+<li>Inspect the methodology</li>
+<li>Compare predictions</li>
+<li>Speak with a causally similar customer</li>
+<li>Conduct a limited pilot</li>
+</ul>
+<h5 class="micro-heading" id="5-state-what-the-proof-does-not-establish">5. State what the proof does not establish</h5>
+<blockquote class="callout">
+<p>“This demonstration shows that the mechanism can identify hidden dependencies. It does not establish how quickly every team will change its planning behavior.”</p>
+</blockquote>
+<p>This increases calibration and reduces suspicion.</p>
+<h5 class="micro-heading" id="6-ask-for-a-next-action-proportionate-to-the-remaining-uncertainty">6. Ask for a next action proportionate to the remaining uncertainty</h5>
+<p>The confidence formula is:</p>
+<blockquote class="callout">
+<p><strong>Specific doubt → Matched proof → Inspectable process → Active verification → Stated limits → Proportionate next step</strong></p>
+</blockquote>
+<h4 class="subsection-heading" id="transition-evidence-4">Transition evidence</h4>
+<p>Confidence has increased when the person:</p>
+<ul>
+<li>Narrows their objections</li>
+<li>Updates their expected probability of success</li>
+<li>Moves from general skepticism to specific implementation questions</li>
+<li>Starts a trial</li>
+<li>Invites relevant stakeholders</li>
+<li>Accepts a limited next step</li>
+</ul>
+<h4 class="subsection-heading" id="common-failure-4">Common failure</h4>
+<h5 class="micro-heading" id="failure-proof-accumulation">Failure: Proof accumulation</h5>
+<p>More testimonials, logos, or statistics do not help when they fail to address the actual uncertainty.</p>
+<h5 class="micro-heading" id="correction-4">Correction</h5>
+<p>Use the smallest piece of evidence with the highest diagnostic value.</p>
+<h3 class="section-heading" id="15-uncertain-risk-acceptable">15. Uncertain → Risk acceptable</h3>
+<h4 class="subsection-heading" id="current-state-signature-5">Current-state signature</h4>
+<p>The person:</p>
+<ul>
+<li>Believes the solution may work</li>
+<li>Values the outcome</li>
+<li>Hesitates because the downside feels too large or unpredictable</li>
+<li>Fears regret, disruption, lock-in, blame, or hidden effort</li>
+<li>Continues researching without reaching a decision</li>
+<li>Seeks certainty that is impossible to provide</li>
+</ul>
+<h4 class="subsection-heading" id="what-must-change-5">What must change</h4>
+<p>The perceived range of possible negative outcomes must become:</p>
+<ul>
+<li>Smaller</li>
+<li>More visible</li>
+<li>More controllable</li>
+<li>More reversible</li>
+<li>More tolerable relative to the expected value</li>
+</ul>
+<p>The target internal response is:</p>
+<blockquote class="callout">
+<p>“The remaining risk is understandable and acceptable.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="what-flips-the-state-5">What flips the state</h4>
+<h5 class="micro-heading" id="risk-decomposition">Risk decomposition</h5>
+<p>Ambiguous risk feels larger than classified risk.</p>
+<p>Separate:</p>
+<ul>
+<li>What could happen</li>
+<li>How likely it is</li>
+<li>How serious it would be</li>
+<li>Whether it can be detected early</li>
+<li>Whether it can be reversed</li>
+<li>Who controls it</li>
+</ul>
+<h5 class="micro-heading" id="process-visibility">Process visibility</h5>
+<p>Uncertainty declines when the person can see what happens next.</p>
+<h5 class="micro-heading" id="downside-limitation">Downside limitation</h5>
+<p>Reduce the magnitude or duration of loss.</p>
+<h5 class="micro-heading" id="reversibility">Reversibility</h5>
+<p>The ability to stop, change, test, or exit lowers the perceived cost of a wrong decision.</p>
+<h5 class="micro-heading" id="control-and-checkpoints">Control and checkpoints</h5>
+<p>People tolerate uncertainty better when they retain agency and can inspect progress.</p>
+<h5 class="micro-heading" id="expectation-accuracy">Expectation accuracy</h5>
+<p>Specific expectations reduce fear of hidden surprises.</p>
+<h5 class="micro-heading" id="recovery-capacity">Recovery capacity</h5>
+<p>A credible recovery path may matter more than claiming failure is impossible.</p>
+<h4 class="subsection-heading" id="how-to-execute-it-5">How to execute it</h4>
+<h5 class="micro-heading" id="1-inventory-the-feared-outcomes">1. Inventory the feared outcomes</h5>
+<p>Ask:</p>
+<blockquote class="callout">
+<p>“What would make this decision feel like a mistake?”</p>
+</blockquote>
+<p>Examples:</p>
+<ul>
+<li>The team will not use it.</li>
+<li>Implementation will take too long.</li>
+<li>The provider may not support us.</li>
+<li>We may become locked in.</li>
+<li>I may be blamed if it underperforms.</li>
+</ul>
+<h5 class="micro-heading" id="2-classify-each-risk">2. Classify each risk</h5>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Risk</th>
+<th style="text-align:right">Likelihood</th>
+<th style="text-align:right">Impact</th>
+<th style="text-align:right">Detectability</th>
+<th style="text-align:right">Controllability</th>
+<th style="text-align:right">Reversibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Low adoption</td>
+<td style="text-align:right">Medium</td>
+<td style="text-align:right">High</td>
+<td style="text-align:right">Early</td>
+<td style="text-align:right">Medium</td>
+<td style="text-align:right">Medium</td>
+</tr>
+<tr>
+<td>Data migration delay</td>
+<td style="text-align:right">Medium</td>
+<td style="text-align:right">Medium</td>
+<td style="text-align:right">Early</td>
+<td style="text-align:right">High</td>
+<td style="text-align:right">High</td>
+</tr>
+<tr>
+<td>Outcome slower than expected</td>
+<td style="text-align:right">Medium</td>
+<td style="text-align:right">Medium</td>
+<td style="text-align:right">Medium</td>
+<td style="text-align:right">Medium</td>
+<td style="text-align:right">Medium</td>
+</tr>
+</tbody>
+</table></div>
+<p>The act of classification reduces undifferentiated uncertainty.</p>
+<h5 class="micro-heading" id="3-expose-the-process">3. Expose the process</h5>
+<p>Show:</p>
+<ul>
+<li>First step</li>
+<li>Sequence</li>
+<li>Responsibilities</li>
+<li>Decision points</li>
+<li>Time requirements</li>
+<li>Expected milestones</li>
+<li>Warning indicators</li>
+<li>Support path</li>
+</ul>
+<h5 class="micro-heading" id="4-reduce-the-downside">4. Reduce the downside</h5>
+<p>Possible interventions:</p>
+<ul>
+<li>Pilot</li>
+<li>Limited scope</li>
+<li>Staged implementation</li>
+<li>Milestone-based decision</li>
+<li>Clear cancellation terms</li>
+<li>Trial</li>
+<li>Guarantee where operationally honest</li>
+<li>Data portability</li>
+<li>Defined success criteria</li>
+</ul>
+<h5 class="micro-heading" id="5-add-checkpoints-and-control">5. Add checkpoints and control</h5>
+<blockquote class="callout">
+<p>“At the end of week two, you review the dependency map and decide whether to expand.”</p>
+</blockquote>
+<h5 class="micro-heading" id="6-state-the-residual-risk">6. State the residual risk</h5>
+<p>Do not claim zero risk.</p>
+<blockquote class="callout">
+<p>“The remaining uncertainty is how quickly the team will adopt the new planning routine.”</p>
+</blockquote>
+<h5 class="micro-heading" id="7-present-a-reversible-next-action">7. Present a reversible next action</h5>
+<p>The risk-acceptance formula is:</p>
+<blockquote class="callout">
+<p><strong>Fear inventory → Risk classification → Process visibility → Downside reduction → Control points → Residual-risk statement → Reversible action</strong></p>
+</blockquote>
+<h4 class="subsection-heading" id="transition-evidence-5">Transition evidence</h4>
+<p>Risk has become acceptable when the person:</p>
+<ul>
+<li>Can name the remaining risks specifically</li>
+<li>Stops requesting impossible certainty</li>
+<li>Accepts a pilot or scoped commitment</li>
+<li>Defines success and failure criteria</li>
+<li>Moves from “whether” to “how”</li>
+</ul>
+<h4 class="subsection-heading" id="common-failure-5">Common failure</h4>
+<h5 class="micro-heading" id="failure-increasing-desire-instead-of-reducing-uncertainty">Failure: Increasing desire instead of reducing uncertainty</h5>
+<p>Additional benefits do not necessarily lower the variance the person fears.</p>
+<h5 class="micro-heading" id="correction-5">Correction</h5>
+<p>Make the process, downside, and recovery path inspectable.</p>
+<h3 class="section-heading" id="16-constrained-enabled">16. Constrained → Enabled</h3>
+<h4 class="subsection-heading" id="current-state-signature-6">Current-state signature</h4>
+<p>The person:</p>
+<ul>
+<li>Wants to act</li>
+<li>Believes the offer is valuable</li>
+<li>Is blocked by effort, time, authority, money, complexity, capability, or process</li>
+<li>Begins but abandons</li>
+<li>Delays because the first step is unclear</li>
+<li>Is told to “prioritize” something they cannot practically complete</li>
+</ul>
+<h4 class="subsection-heading" id="what-must-change-6">What must change</h4>
+<p>The response cost must fall, or the person’s capability and opportunity must rise.</p>
+<p>The target internal response is:</p>
+<blockquote class="callout">
+<p>“This action is executable within my real constraints.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="what-flips-the-state-6">What flips the state</h4>
+<h5 class="micro-heading" id="friction-elimination">Friction elimination</h5>
+<p>Remove steps that do not create necessary value.</p>
+<h5 class="micro-heading" id="automation">Automation</h5>
+<p>Have the system perform work the person would otherwise perform.</p>
+<h5 class="micro-heading" id="delegation">Delegation</h5>
+<p>Transfer tasks to a more appropriate person or service.</p>
+<h5 class="micro-heading" id="scaffolding">Scaffolding</h5>
+<p>Break complex behavior into supported steps.</p>
+<h5 class="micro-heading" id="defaults">Defaults</h5>
+<p>Recommend a sensible starting option.</p>
+<h5 class="micro-heading" id="progressive-disclosure">Progressive disclosure</h5>
+<p>Show only the information needed for the current decision.</p>
+<h5 class="micro-heading" id="capability-building">Capability building</h5>
+<p>Provide practice, templates, support, or guided implementation.</p>
+<h5 class="micro-heading" id="opportunity-creation">Opportunity creation</h5>
+<p>Make time, access, authority, or resources available.</p>
+<h4 class="subsection-heading" id="how-to-execute-it-6">How to execute it</h4>
+<p>Use a friction audit.</p>
+<h5 class="micro-heading" id="1-map-every-step-from-intention-to-completion">1. Map every step from intention to completion</h5>
+<p>Example:</p>
+<ol>
+<li>Find the application</li>
+<li>Understand the requirements</li>
+<li>Gather data</li>
+<li>Identify stakeholders</li>
+<li>Schedule a meeting</li>
+<li>Complete setup</li>
+<li>Train the team</li>
+<li>Reach first value</li>
+</ol>
+<h5 class="micro-heading" id="2-label-the-cost-of-each-step">2. Label the cost of each step</h5>
+<ul>
+<li>Cognitive</li>
+<li>Practical</li>
+<li>Financial</li>
+<li>Technical</li>
+<li>Emotional</li>
+<li>Social</li>
+<li>Political</li>
+<li>Temporal</li>
+</ul>
+<h5 class="micro-heading" id="3-apply-one-of-five-operations">3. Apply one of five operations</h5>
+<p>For each step:</p>
+<ul>
+<li><strong>Eliminate</strong> it</li>
+<li><strong>Automate</strong> it</li>
+<li><strong>Delegate</strong> it</li>
+<li><strong>Simplify</strong> it</li>
+<li><strong>Scaffold</strong> it</li>
+</ul>
+<h5 class="micro-heading" id="4-reduce-the-first-commitment">4. Reduce the first commitment</h5>
+<p>Do not ask for full implementation when the next necessary behavior is a 15-minute diagnostic.</p>
+<h5 class="micro-heading" id="5-preview-the-action">5. Preview the action</h5>
+<p>Explain:</p>
+<ul>
+<li>What information is needed</li>
+<li>How long it takes</li>
+<li>What happens during it</li>
+<li>What happens after it</li>
+<li>Whether progress is saved</li>
+<li>Who needs to participate</li>
+</ul>
+<h5 class="micro-heading" id="6-test-completion-not-intention">6. Test completion, not intention</h5>
+<p>Watch people attempt the process. Their behavior will reveal friction that interviews may miss.</p>
+<p>The enablement formula is:</p>
+<blockquote class="callout">
+<p><strong>Step map → Cost classification → Eliminate/automate/delegate/simplify/scaffold → Smaller first action → Action preview → Completion test</strong></p>
+</blockquote>
+<h4 class="subsection-heading" id="friction-specific-interventions">Friction-specific interventions</h4>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Friction</th>
+<th>Intervention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Too many choices</td>
+<td>Recommended default</td>
+</tr>
+<tr>
+<td>Too much information</td>
+<td>Progressive disclosure</td>
+</tr>
+<tr>
+<td>Complex setup</td>
+<td>Guided implementation</td>
+</tr>
+<tr>
+<td>Missing data</td>
+<td>Template or prefilled input</td>
+</tr>
+<tr>
+<td>Lack of authority</td>
+<td>Stakeholder brief and sponsor path</td>
+</tr>
+<tr>
+<td>Technical concern</td>
+<td>Integration or migration plan</td>
+</tr>
+<tr>
+<td>Lack of time</td>
+<td>Scheduled implementation block</td>
+</tr>
+<tr>
+<td>Fear of error</td>
+<td>Reversible sandbox or guided trial</td>
+</tr>
+<tr>
+<td>Financial constraint</td>
+<td>Staged scope or payment aligned with value delivery</td>
+</tr>
+<tr>
+<td>Capability gap</td>
+<td>Practice, examples, coaching, or done-with-you support</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="subsection-heading" id="transition-evidence-6">Transition evidence</h4>
+<p>Enablement has occurred when:</p>
+<ul>
+<li>Initiation increases</li>
+<li>Completion increases</li>
+<li>Time to complete falls</li>
+<li>Fewer steps produce abandonment</li>
+<li>People require less external rescue</li>
+<li>The person reaches the next state without increased pressure</li>
+</ul>
+<h4 class="subsection-heading" id="common-failure-6">Common failure</h4>
+<h5 class="micro-heading" id="failure-using-motivational-copy-to-solve-structural-friction">Failure: Using motivational copy to solve structural friction</h5>
+<h5 class="micro-heading" id="correction-6">Correction</h5>
+<p>Change the environment or process, not merely the message.</p>
+<h3 class="section-heading" id="17-uncoordinated-aligned">17. Uncoordinated → Aligned</h3>
+<h4 class="subsection-heading" id="current-state-signature-7">Current-state signature</h4>
+<p>The decision group:</p>
+<ul>
+<li>Uses different definitions of the problem</li>
+<li>Values different outcomes</li>
+<li>Applies different criteria</li>
+<li>Has unclear decision rights</li>
+<li>Conceals concerns</li>
+<li>Delegates the entire process to one champion</li>
+<li>Cannot agree on next steps</li>
+<li>Repeats meetings without progress</li>
+</ul>
+<h4 class="subsection-heading" id="what-must-change-7">What must change</h4>
+<p>The group must develop sufficient:</p>
+<ul>
+<li>Shared problem representation</li>
+<li>Common knowledge</li>
+<li>Decision criteria</li>
+<li>Role clarity</li>
+<li>Risk ownership</li>
+<li>Commitment to a process</li>
+<li>Agreement on the next action</li>
+</ul>
+<p>The target group response is:</p>
+<blockquote class="callout">
+<p>“We understand the decision in compatible terms and know how it will be made.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="what-flips-the-state-7">What flips the state</h4>
+<h5 class="micro-heading" id="shared-representation">Shared representation</h5>
+<p>The group must see the same decision object.</p>
+<h5 class="micro-heading" id="common-knowledge">Common knowledge</h5>
+<p>It is not enough for each person to know something. They must know that the others know it.</p>
+<h5 class="micro-heading" id="criteria-alignment">Criteria alignment</h5>
+<p>Agree on what will determine the decision before debating options.</p>
+<h5 class="micro-heading" id="role-clarity">Role clarity</h5>
+<p>Identify who recommends, approves, evaluates, implements, and can veto.</p>
+<h5 class="micro-heading" id="stakeholder-specific-uncertainty-reduction">Stakeholder-specific uncertainty reduction</h5>
+<p>Different stakeholders need different evidence.</p>
+<h5 class="micro-heading" id="commitment-protocol">Commitment protocol</h5>
+<p>Translate discussion into owner, action, timing, and success conditions.</p>
+<h4 class="subsection-heading" id="how-to-execute-it-7">How to execute it</h4>
+<h5 class="micro-heading" id="1-map-the-decision-roles">1. Map the decision roles</h5>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Role</th>
+<th>Primary concern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User</td>
+<td>Usability and workload</td>
+</tr>
+<tr>
+<td>Champion</td>
+<td>Internal credibility and momentum</td>
+</tr>
+<tr>
+<td>Economic buyer</td>
+<td>Value and downside</td>
+</tr>
+<tr>
+<td>Technical evaluator</td>
+<td>Integration, security, reliability</td>
+</tr>
+<tr>
+<td>Approver</td>
+<td>Policy and accountability</td>
+</tr>
+<tr>
+<td>Implementation owner</td>
+<td>Capacity and sequence</td>
+</tr>
+</tbody>
+</table></div>
+<h5 class="micro-heading" id="2-elicit-each-stakeholder-s-barrier-privately-where-necessary">2. Elicit each stakeholder’s barrier privately where necessary</h5>
+<p>Public meetings may suppress disagreement.</p>
+<h5 class="micro-heading" id="3-create-a-shared-problem-statement">3. Create a shared problem statement</h5>
+<blockquote class="callout">
+<p>“Projects are not failing because task completion is low. They are failing because dependency risk becomes visible too late.”</p>
+</blockquote>
+<p>Ask each stakeholder to confirm or amend it.</p>
+<h5 class="micro-heading" id="4-agree-on-decision-criteria">4. Agree on decision criteria</h5>
+<p>Examples:</p>
+<ul>
+<li>Time to first value</li>
+<li>Implementation effort</li>
+<li>Integration requirements</li>
+<li>Financial return</li>
+<li>Reversibility</li>
+<li>Adoption support</li>
+<li>Risk controls</li>
+</ul>
+<h5 class="micro-heading" id="5-match-proof-to-each-role">5. Match proof to each role</h5>
+<p>Do not send one generic deck to everyone.</p>
+<h5 class="micro-heading" id="6-assign-risk-and-action-ownership">6. Assign risk and action ownership</h5>
+<blockquote class="callout">
+<p>“Operations owns process redesign. IT owns integration review. Finance validates the value case.”</p>
+</blockquote>
+<h5 class="micro-heading" id="7-close-with-a-decision-protocol">7. Close with a decision protocol</h5>
+<ul>
+<li>What remains unresolved?</li>
+<li>Who owns each answer?</li>
+<li>What evidence is required?</li>
+<li>When will the group reconvene?</li>
+<li>What decision will be made then?</li>
+</ul>
+<p>The alignment formula is:</p>
+<blockquote class="callout">
+<p><strong>Role map → Private barrier discovery → Shared problem definition → Agreed criteria → Role-specific proof → Risk ownership → Decision protocol</strong></p>
+</blockquote>
+<h4 class="subsection-heading" id="transition-evidence-7">Transition evidence</h4>
+<p>Alignment has occurred when:</p>
+<ul>
+<li>Stakeholders use compatible problem language</li>
+<li>Criteria are explicit</li>
+<li>Roles are assigned</li>
+<li>Remaining disagreements are specific</li>
+<li>A decision date and process exist</li>
+<li>The champion is no longer carrying the decision alone</li>
+</ul>
+<h4 class="subsection-heading" id="common-failure-7">Common failure</h4>
+<h5 class="micro-heading" id="failure-treating-enthusiasm-as-consensus">Failure: Treating enthusiasm as consensus</h5>
+<h5 class="micro-heading" id="correction-7">Correction</h5>
+<p>Test alignment through criteria, ownership, and explicit commitments.</p>
+<h3 class="section-heading" id="18-unprompted-acting">18. Unprompted → Acting</h3>
+<h4 class="subsection-heading" id="current-state-signature-8">Current-state signature</h4>
+<p>The person:</p>
+<ul>
+<li>Intends to act</li>
+<li>Agrees with the proposition</li>
+<li>Delays initiation</li>
+<li>Saves information but does not return</li>
+<li>Says “later”</li>
+<li>Encounters the action when motivation is no longer active</li>
+<li>Receives vague calls to action</li>
+</ul>
+<h4 class="subsection-heading" id="what-must-change-8">What must change</h4>
+<p>The intended behavior must become attached to:</p>
+<ul>
+<li>A recognizable cue</li>
+<li>A specific action</li>
+<li>A place or environment</li>
+<li>A time or event</li>
+<li>A clear effort estimate</li>
+<li>An immediate payoff</li>
+</ul>
+<p>The target internal response is:</p>
+<blockquote class="callout">
+<p>“When this moment occurs, I will perform this exact action.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="what-flips-the-state-8">What flips the state</h4>
+<h5 class="micro-heading" id="cue-action-binding">Cue-action binding</h5>
+<p>The person associates a specific situation with a specific response.</p>
+<h5 class="micro-heading" id="implementation-intention">Implementation intention</h5>
+<p>The action is pre-decided.</p>
+<h5 class="micro-heading" id="action-clarity">Action clarity</h5>
+<p>Ambiguity about what to do is removed.</p>
+<h5 class="micro-heading" id="temporal-proximity">Temporal proximity</h5>
+<p>The action is available while motivation is active.</p>
+<h5 class="micro-heading" id="progress-preservation">Progress preservation</h5>
+<p>The person can begin without fearing wasted effort.</p>
+<h5 class="micro-heading" id="real-urgency">Real urgency</h5>
+<p>A genuine deadline, opportunity, or consequence can increase priority.</p>
+<h4 class="subsection-heading" id="how-to-execute-it-8">How to execute it</h4>
+<p>Use the prompt formula:</p>
+<blockquote class="callout">
+<p>When <strong>[specific trigger]</strong> occurs, do <strong>[specific action]</strong> in <strong>[place or environment]</strong>. It takes approximately <strong>[effort]</strong>. You will immediately receive <strong>[result]</strong>. Afterward, <strong>[next step]</strong> occurs. The action is <strong>[reversible or bounded condition]</strong>.</p>
+</blockquote>
+<p>Example:</p>
+<blockquote class="callout">
+<p>When you finish the workshop, open the assessment link and answer the six project questions. It takes about eight minutes. You will immediately receive your constraint map. You can then decide whether to book a review.</p>
+</blockquote>
+<p>For scheduled actions:</p>
+<blockquote class="callout">
+<p>“When the weekly planning meeting ends on Friday, the project owner will run the dependency check before new work is added.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="transition-evidence-8">Transition evidence</h4>
+<p>The prompt worked when:</p>
+<ul>
+<li>The action begins within the intended window</li>
+<li>Delay between intention and initiation decreases</li>
+<li>The person can state when and where the action will occur</li>
+<li>Completion improves without added pressure</li>
+</ul>
+<h4 class="subsection-heading" id="common-failure-8">Common failure</h4>
+<h5 class="micro-heading" id="failure-vague-call-to-action">Failure: Vague call to action</h5>
+<blockquote class="callout">
+<p>“Learn more.”</p>
+</blockquote>
+<h5 class="micro-heading" id="correction-8">Correction</h5>
+<p>Specify trigger, behavior, effort, outcome, and what happens next.</p>
+<h3 class="section-heading" id="19-unreinforced-adopted">19. Unreinforced → Adopted</h3>
+<h4 class="subsection-heading" id="current-state-signature-9">Current-state signature</h4>
+<p>The person:</p>
+<ul>
+<li>Has purchased, applied, registered, or begun</li>
+<li>Is uncertain what to do next</li>
+<li>Has not experienced value</li>
+<li>Encounters early effort without reward</li>
+<li>Questions the decision</li>
+<li>Fails to establish a usage pattern</li>
+<li>Stops after an error</li>
+</ul>
+<h4 class="subsection-heading" id="what-must-change-9">What must change</h4>
+<p>The person must experience:</p>
+<ul>
+<li>Expectation confirmation</li>
+<li>Progress</li>
+<li>Competence</li>
+<li>A clear next step</li>
+<li>Support</li>
+<li>A recoverable path through errors</li>
+<li>Repeated connection between action and value</li>
+</ul>
+<p>The target internal response is:</p>
+<blockquote class="callout">
+<p>“This was a sensible decision, I am making progress, and I know how to continue.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="what-flips-the-state-9">What flips the state</h4>
+<h5 class="micro-heading" id="expectation-confirmation">Expectation confirmation</h5>
+<p>The early experience should resemble what was promised.</p>
+<h5 class="micro-heading" id="rapid-first-value">Rapid first value</h5>
+<p>The person receives a meaningful result before motivation decays.</p>
+<h5 class="micro-heading" id="progress-visibility">Progress visibility</h5>
+<p>Small gains become noticeable.</p>
+<h5 class="micro-heading" id="competence-feedback">Competence feedback</h5>
+<p>The person feels capable of using the solution.</p>
+<h5 class="micro-heading" id="routine-formation">Routine formation</h5>
+<p>The behavior becomes connected to a repeated context.</p>
+<h5 class="micro-heading" id="recovery-support">Recovery support</h5>
+<p>Errors do not terminate the behavior.</p>
+<h5 class="micro-heading" id="social-reinforcement">Social reinforcement</h5>
+<p>Relevant others support or normalize continued use.</p>
+<h4 class="subsection-heading" id="how-to-execute-it-9">How to execute it</h4>
+<p>Use the reinforcement sequence.</p>
+<h5 class="micro-heading" id="immediately-after-action-confirm">Immediately after action: Confirm</h5>
+<ul>
+<li>Restate what was selected</li>
+<li>Explain what happens next</li>
+<li>Clarify timing</li>
+<li>Provide support access</li>
+<li>Prevent surprise</li>
+</ul>
+<h5 class="micro-heading" id="at-first-use-produce-one-success">At first use: Produce one success</h5>
+<p>Reduce the scope of the first task until success is likely.</p>
+<p>Do not begin with full mastery.</p>
+<h5 class="micro-heading" id="after-first-success-make-progress-visible">After first success: Make progress visible</h5>
+<p>Show:</p>
+<ul>
+<li>What changed</li>
+<li>What was completed</li>
+<li>What remains</li>
+<li>Why the result matters</li>
+</ul>
+<h5 class="micro-heading" id="establish-the-next-cue">Establish the next cue</h5>
+<blockquote class="callout">
+<p>“At the start of each weekly planning meeting, run the dependency check.”</p>
+</blockquote>
+<h5 class="micro-heading" id="detect-and-recover-stalls">Detect and recover stalls</h5>
+<p>Use behavior to identify:</p>
+<ul>
+<li>Setup abandoned</li>
+<li>Team not invited</li>
+<li>First task incomplete</li>
+<li>Error repeated</li>
+<li>Value not reached</li>
+</ul>
+<p>Then provide targeted assistance.</p>
+<p>The adoption formula is:</p>
+<blockquote class="callout">
+<p><strong>Confirm → First value → Visible progress → Next cue → Support and recovery → Repeated success</strong></p>
+</blockquote>
+<h4 class="subsection-heading" id="transition-evidence-9">Transition evidence</h4>
+<p>Adoption has occurred when:</p>
+<ul>
+<li>First value is reached</li>
+<li>The key behavior repeats</li>
+<li>Usage continues without constant prompting</li>
+<li>Errors are recovered from</li>
+<li>The customer integrates the behavior into normal practice</li>
+<li>Advocacy becomes possible</li>
+</ul>
+<h4 class="subsection-heading" id="common-failure-9">Common failure</h4>
+<h5 class="micro-heading" id="failure-celebration-without-utility">Failure: Celebration without utility</h5>
+<p>A welcome email does not reinforce the decision if the person still cannot achieve anything.</p>
+<h5 class="micro-heading" id="correction-9">Correction</h5>
+<p>Design the shortest path to meaningful first value.</p>
+<h2 class="part-heading" id="part-vi-choose-the-intervention-mode">Part VI: Choose the intervention mode</h2>
+<h3 class="section-heading" id="20-the-four-intervention-modes">20. The four intervention modes</h3>
+<p>The state-flip playbooks can be grouped into four modes.</p>
+<h4 class="subsection-heading" id="activate">Activate</h4>
+<p>Use when the belief or motive substantially exists but is not salient.</p>
+<p>Mechanisms:</p>
+<ul>
+<li>Situational cueing</li>
+<li>Self-recognition</li>
+<li>Goal reminder</li>
+<li>Consequence visibility</li>
+<li>Timely prompt</li>
+</ul>
+<h4 class="subsection-heading" id="update">Update</h4>
+<p>Use when the person’s explanation, expectation, or evaluation is blocking action.</p>
+<p>Mechanisms:</p>
+<ul>
+<li>Prediction elicitation</li>
+<li>Diagnostic discrepancy</li>
+<li>Causal contrast</li>
+<li>Model replacement</li>
+<li>Guided self-application</li>
+<li>Evidence-based confidence updating</li>
+</ul>
+<h4 class="subsection-heading" id="enable">Enable</h4>
+<p>Use when the person intends to act but cannot comfortably or practically do so.</p>
+<p>Mechanisms:</p>
+<ul>
+<li>Friction removal</li>
+<li>Scaffolding</li>
+<li>Defaults</li>
+<li>Process visibility</li>
+<li>Risk reduction</li>
+<li>Coordination</li>
+<li>Capability support</li>
+</ul>
+<h4 class="subsection-heading" id="reinforce">Reinforce</h4>
+<p>Use after action.</p>
+<p>Mechanisms:</p>
+<ul>
+<li>Expectation confirmation</li>
+<li>Early value</li>
+<li>Progress feedback</li>
+<li>Routine cues</li>
+<li>Competence</li>
+<li>Recovery support</li>
+</ul>
+<p>Use the <strong>minimum sufficient intervention</strong>.</p>
+<p>Do not engineer a dramatic belief change when the person merely needs:</p>
+<ul>
+<li>A reminder</li>
+<li>A clear action preview</li>
+<li>A smaller first step</li>
+<li>A stakeholder document</li>
+<li>A more usable checkout</li>
+<li>A first-success pathway</li>
+</ul>
+<h2 class="part-heading" id="part-vii-define-the-invariant-behavioral-proposition">Part VII: Define the invariant behavioral proposition</h2>
+<h3 class="section-heading" id="21-create-the-cross-container-source-of-truth">21. Create the cross-container source of truth</h3>
+<p>Before creating content, define the proposition that must remain stable throughout the system.</p>
+<p>It contains:</p>
+<ol>
+<li>The situation</li>
+<li>The observable problem</li>
+<li>The causal mechanism</li>
+<li>The mechanism of change</li>
+<li>The expected outcome</li>
+<li>The complete exchange</li>
+</ol>
+<p>Use this construction:</p>
+<blockquote class="callout">
+<p>For <strong>[person or decision group]</strong> in <strong>[situation]</strong>, <strong>[observable problem]</strong> persists because <strong>[causal mechanism]</strong>, not merely because <strong>[common but incomplete explanation]</strong>. The current response maintains the problem by <strong>[feedback loop or unintended effect]</strong>. Our approach changes <strong>[controllable mechanism]</strong> through <strong>[method]</strong>, making <strong>[specific outcome]</strong> more likely under <strong>[conditions]</strong>. The exchange requires <strong>[money, time, effort, disruption, and remaining risk]</strong>, beginning with <strong>[next action]</strong>.</p>
+</blockquote>
+<h4 class="subsection-heading" id="how-to-build-the-causal-proposition">How to build the causal proposition</h4>
+<h5 class="micro-heading" id="step-1-identify-the-visible-symptom">Step 1: Identify the visible symptom</h5>
+<p>What does the audience observe?</p>
+<h5 class="micro-heading" id="step-2-identify-the-commonly-assumed-cause">Step 2: Identify the commonly assumed cause</h5>
+<p>What explanation currently guides behavior?</p>
+<h5 class="micro-heading" id="step-3-identify-the-maintaining-mechanism">Step 3: Identify the maintaining mechanism</h5>
+<p>What process keeps producing the symptom?</p>
+<h5 class="micro-heading" id="step-4-identify-the-controllable-variable">Step 4: Identify the controllable variable</h5>
+<p>What can be changed?</p>
+<h5 class="micro-heading" id="step-5-identify-the-intervention-mechanism">Step 5: Identify the intervention mechanism</h5>
+<p>How does the offer change that variable?</p>
+<h5 class="micro-heading" id="step-6-identify-the-predicted-result-and-conditions">Step 6: Identify the predicted result and conditions</h5>
+<p>What should happen, for whom, and under what limits?</p>
+<h5 class="micro-heading" id="step-7-state-the-complete-exchange">Step 7: State the complete exchange</h5>
+<p>What does the buyer contribute, tolerate, change, or risk?</p>
+<h4 class="subsection-heading" id="what-remains-stable-across-containers">What remains stable across containers</h4>
+<ul>
+<li>Problem definition</li>
+<li>Causal model</li>
+<li>Mechanism of change</li>
+<li>Value logic</li>
+<li>Material limitations</li>
+<li>Meaning of the offer</li>
+<li>Ultimate target behavior</li>
+<li>Distinctive terminology</li>
+</ul>
+<h4 class="subsection-heading" id="what-can-vary">What can vary</h4>
+<ul>
+<li>Entry point</li>
+<li>Story</li>
+<li>Example</li>
+<li>Evidence</li>
+<li>Depth</li>
+<li>Participation</li>
+<li>Objection addressed</li>
+<li>Immediate action</li>
+<li>Presenter</li>
+<li>Medium</li>
+<li>Social context</li>
+</ul>
+<h2 class="part-heading" id="part-viii-the-operational-behavioral-spine">Part VIII: The operational behavioral spine</h2>
+<p>The full campaign should make the following transitions available. Not every container must perform every step.</p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Step</th>
+<th>State-changing job</th>
+<th>Mechanism</th>
+<th>How to execute</th>
+<th>Transition test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Situational cue</strong></td>
+<td>Make the topic relevant</td>
+<td>Contextual cueing</td>
+<td>Name the exact moment the issue occurs</td>
+<td>Appropriate people stop or self-select</td>
+</tr>
+<tr>
+<td><strong>2. Recognition</strong></td>
+<td>Make the pattern self-relevant</td>
+<td>Symptom clustering and self-reference</td>
+<td>Describe observable signs and ask for classification</td>
+<td>Person identifies examples from their own situation</td>
+</tr>
+<tr>
+<td><strong>3. Significance</strong></td>
+<td>Make the issue worth prioritizing</td>
+<td>Goal linkage, trajectory, opportunity cost</td>
+<td>Aggregate the consequence and connect it to a valued goal</td>
+<td>Person invests attention or resources</td>
+</tr>
+<tr>
+<td><strong>4. Surface current model</strong></td>
+<td>Make the existing explanation explicit</td>
+<td>Prediction elicitation</td>
+<td>Ask what should happen if the current explanation is correct</td>
+<td>Person states or selects a prediction</td>
+</tr>
+<tr>
+<td><strong>5. Create diagnostic discrepancy</strong></td>
+<td>Weaken the old model</td>
+<td>Prediction error and causal contrast</td>
+<td>Show a result the old model does not explain</td>
+<td>Person recognizes the inconsistency</td>
+</tr>
+<tr>
+<td><strong>6. Supply new model</strong></td>
+<td>Replace the explanation</td>
+<td>Causal mechanism and predictive fit</td>
+<td>Explain variables, feedback loop, and future prediction</td>
+<td>Person can explain and use the model</td>
+</tr>
+<tr>
+<td><strong>7. Self-application</strong></td>
+<td>Increase ownership and relevance</td>
+<td>Guided inference</td>
+<td>Have the person diagnose their own case</td>
+<td>Person generates a personally relevant conclusion</td>
+</tr>
+<tr>
+<td><strong>8. Simulate future</strong></td>
+<td>Make the outcome evaluable</td>
+<td>Mental simulation and process visibility</td>
+<td>Walk through what changes, what remains, and what work is required</td>
+<td>Person can describe the future concretely</td>
+</tr>
+<tr>
+<td><strong>9. Establish confidence</strong></td>
+<td>Reduce evidentiary uncertainty</td>
+<td>Matched proof and active verification</td>
+<td>Resolve the specific doubt with diagnostic evidence</td>
+<td>Objection narrows or next-step confidence rises</td>
+</tr>
+<tr>
+<td><strong>10. Present exchange</strong></td>
+<td>Make the decision intelligible</td>
+<td>Reference comparison and cost transparency</td>
+<td>Show benefits, effort, money, disruption, risk, and alternatives</td>
+<td>Person can compare the real options</td>
+</tr>
+<tr>
+<td><strong>11. Enable and prompt</strong></td>
+<td>Convert intention into action</td>
+<td>Friction removal and cue-action binding</td>
+<td>Simplify the step and specify trigger, effort, and result</td>
+<td>Person initiates and completes</td>
+</tr>
+<tr>
+<td><strong>12. Reinforce</strong></td>
+<td>Stabilize the behavior</td>
+<td>Early reward, progress, and recovery</td>
+<td>Deliver first value and attach the next cue</td>
+<td>Behavior repeats and adoption grows</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="part-heading" id="part-ix-how-to-simulate-the-changed-future">Part IX: How to simulate the changed future</h2>
+<p>“Make the outcome concrete” is also incomplete unless the method is specified.</p>
+<h3 class="section-heading" id="22-the-future-simulation-sequence">22. The future-simulation sequence</h3>
+<h4 class="subsection-heading" id="1-begin-with-the-current-workflow">1. Begin with the current workflow</h4>
+<p>Show what happens now.</p>
+<h4 class="subsection-heading" id="2-identify-the-exact-point-of-intervention">2. Identify the exact point of intervention</h4>
+<p>Where does the new behavior enter?</p>
+<h4 class="subsection-heading" id="3-walk-through-the-first-use">3. Walk through the first use</h4>
+<p>What does the buyer do first?</p>
+<h4 class="subsection-heading" id="4-show-the-immediate-output">4. Show the immediate output</h4>
+<p>What appears or changes?</p>
+<h4 class="subsection-heading" id="5-show-the-downstream-consequence">5. Show the downstream consequence</h4>
+<p>How does that output alter a later decision?</p>
+<h4 class="subsection-heading" id="6-show-what-does-not-disappear">6. Show what does not disappear</h4>
+<p>What work, responsibility, uncertainty, or constraint remains?</p>
+<h4 class="subsection-heading" id="7-show-the-first-success-marker">7. Show the first success marker</h4>
+<p>How will the buyer know the intervention is working?</p>
+<p>Use:</p>
+<ul>
+<li>Before-and-after process maps</li>
+<li>Walkthroughs</li>
+<li>Day-in-the-life scenarios</li>
+<li>Role-specific simulations</li>
+<li>Sample outputs</li>
+<li>Decision timelines</li>
+<li>Implementation previews</li>
+<li>Failure and recovery scenarios</li>
+</ul>
+<p>The simulation should include effort and tradeoffs. An idealized future may increase desire while reducing trust.</p>
+<h2 class="part-heading" id="part-x-how-to-establish-value">Part X: How to establish value</h2>
+<h3 class="section-heading" id="23-value-is-a-comparison-not-a-feature-list">23. Value is a comparison, not a feature list</h3>
+<p>A person evaluates the offer against realistic alternatives:</p>
+<ul>
+<li>Continue</li>
+<li>Delay</li>
+<li>Build internally</li>
+<li>Select another provider</li>
+<li>Do less</li>
+<li>Do nothing</li>
+<li>Spend the resources elsewhere</li>
+</ul>
+<p>Value changes when the comparison changes.</p>
+<h4 class="subsection-heading" id="the-value-construction-sequence">The value-construction sequence</h4>
+<h5 class="micro-heading" id="1-identify-the-valued-outcome">1. Identify the valued outcome</h5>
+<p>Do not assume the seller’s preferred benefit is the buyer’s primary goal.</p>
+<h5 class="micro-heading" id="2-identify-the-current-cost-and-advantage-of-the-status-quo">2. Identify the current cost and advantage of the status quo</h5>
+<p>The status quo may provide:</p>
+<ul>
+<li>Familiarity</li>
+<li>Control</li>
+<li>Low immediate cost</li>
+<li>Political safety</li>
+<li>Flexibility</li>
+</ul>
+<p>Ignoring those benefits makes the comparison unconvincing.</p>
+<h5 class="micro-heading" id="3-identify-the-complete-expected-benefit">3. Identify the complete expected benefit</h5>
+<p>Include:</p>
+<ul>
+<li>Direct result</li>
+<li>Avoided loss</li>
+<li>Time</li>
+<li>Capability</li>
+<li>Confidence</li>
+<li>Strategic option value</li>
+</ul>
+<h5 class="micro-heading" id="4-identify-the-complete-exchange">4. Identify the complete exchange</h5>
+<div class="formula">Net Decision Value = Expected Benefits − Money − Effort − Disruption − Residual Risk − Opportunity Cost</div>
+<h5 class="micro-heading" id="5-compare-the-options-using-the-same-criteria">5. Compare the options using the same criteria</h5>
+<p>Do not compare the offer’s best case with the status quo’s worst case.</p>
+<h5 class="micro-heading" id="6-make-uncertainty-visible">6. Make uncertainty visible</h5>
+<p>Expected value without outcome range may be misleading.</p>
+<h5 class="micro-heading" id="7-let-the-person-calculate-or-rank">7. Let the person calculate or rank</h5>
+<p>A value calculator is useful when it lets the buyer input their own assumptions rather than merely producing a seller-controlled number.</p>
+<h2 class="part-heading" id="part-xi-the-action-ladder">Part XI: The action ladder</h2>
+<h3 class="section-heading" id="24-match-the-request-to-the-state">24. Match the request to the state</h3>
+<ol>
+<li><strong>Orient</strong> — Notice the situation</li>
+<li><strong>Inspect</strong> — Examine an explanation or example</li>
+<li><strong>Diagnose</strong> — Apply the model personally</li>
+<li><strong>Experience</strong> — Observe or test the mechanism</li>
+<li><strong>Evaluate</strong> — Inspect evidence, fit, exchange, and risk</li>
+<li><strong>Commit</strong> — Make a bounded or reversible commitment</li>
+<li><strong>Transact</strong> — Purchase, sign, register, or approve</li>
+<li><strong>Adopt</strong> — Complete first successful use</li>
+<li><strong>Integrate</strong> — Embed the behavior in normal practice</li>
+<li><strong>Advocate</strong> — Recommend, refer, or teach others</li>
+</ol>
+<p>The governing rule is:</p>
+<blockquote class="callout">
+<p><strong>Ask for the smallest action that meaningfully advances the decision.</strong></p>
+</blockquote>
+<p>An action that is too large creates resistance.</p>
+<p>An action that is too trivial creates engagement without movement.</p>
+<h2 class="part-heading" id="part-xii-channels-containers-media-and-formats">Part XII: Channels, containers, media, and formats</h2>
+<h3 class="section-heading" id="25-use-precise-terminology">25. Use precise terminology</h3>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Element</th>
+<th>Definition</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Channel</strong></td>
+<td>How attention is reached or moved</td>
+<td>Email, paid media, social, partner promotion</td>
+</tr>
+<tr>
+<td><strong>Container</strong></td>
+<td>The bounded 1:many sales environment</td>
+<td>Webinar, keynote, VSL, challenge</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>The sensory mode</td>
+<td>Video, text, audio, live speech</td>
+</tr>
+<tr>
+<td><strong>Format</strong></td>
+<td>A structural device inside the container</td>
+<td>Story, case, demonstration, Q&amp;A</td>
+</tr>
+<tr>
+<td><strong>Asset</strong></td>
+<td>One specific execution</td>
+<td>One email, one page, one recording</td>
+</tr>
+<tr>
+<td><strong>Handoff</strong></td>
+<td>Movement from one container and state to another</td>
+<td>Webinar to application room</td>
+</tr>
+</tbody>
+</table></div>
+<p>A partner email may be the channel.</p>
+<p>A joint-venture webinar is the container.</p>
+<p>Live video is the medium.</p>
+<p>A prediction poll and demonstration are formats.</p>
+<p>The application page is an asset.</p>
+<p>The application room is the next container.</p>
+<h3 class="section-heading" id="26-definition-of-a-sales-container">26. Definition of a sales container</h3>
+<blockquote class="callout">
+<p><strong>A sales container is a bounded 1:many environment in which a seller, presenter, host, or selling system guides an audience through one or more behavioral state changes and presents an opportunity to act.</strong></p>
+</blockquote>
+<p>The container determines:</p>
+<ul>
+<li>Attention available</li>
+<li>Synchrony</li>
+<li>Interactivity</li>
+<li>Adaptability</li>
+<li>Social visibility</li>
+<li>Ability to demonstrate</li>
+<li>Ability to practice</li>
+<li>Persistence and revisitation</li>
+<li>Proximity to action</li>
+<li>Control over the environment</li>
+</ul>
+<h2 class="part-heading" id="part-xiii-container-families-and-how-to-use-them">Part XIII: Container families and how to use them</h2>
+<h3 class="section-heading" id="27-live-room">27. Live room</h3>
+<p>Examples:</p>
+<ul>
+<li>Keynote</li>
+<li>Breakout talk</li>
+<li>Workshop</li>
+<li>One-day seminar</li>
+<li>Multi-day event</li>
+<li>Mastermind day</li>
+<li>Dinner presentation</li>
+<li>Event stage</li>
+</ul>
+<h4 class="subsection-heading" id="strong-behavioral-affordances">Strong behavioral affordances</h4>
+<ul>
+<li>Sustained attention</li>
+<li>Social visibility</li>
+<li>Immediate feedback</li>
+<li>Demonstration</li>
+<li>Guided application</li>
+<li>Collective meaning-making</li>
+<li>Presenter adaptation</li>
+</ul>
+<h4 class="subsection-heading" id="how-to-use-the-container">How to use the container</h4>
+<h5 class="micro-heading" id="1-begin-with-a-private-prediction">1. Begin with a private prediction</h5>
+<p>Ask the audience to write or mentally choose an answer before public discussion.</p>
+<p>This preserves independent judgment.</p>
+<h5 class="micro-heading" id="2-reveal-the-group-distribution">2. Reveal the group distribution</h5>
+<p>Use a poll, show of hands, or anonymous response.</p>
+<p>This surfaces the current model and social pattern.</p>
+<h5 class="micro-heading" id="3-present-the-diagnostic-discrepancy">3. Present the diagnostic discrepancy</h5>
+<p>Use a live demonstration, case, or contrast.</p>
+<h5 class="micro-heading" id="4-guide-self-application">4. Guide self-application</h5>
+<p>Have people apply the model to their own situation using a worksheet or exercise.</p>
+<h5 class="micro-heading" id="5-sort-questions-by-barrier">5. Sort questions by barrier</h5>
+<p>Do not answer objections randomly.</p>
+<p>Group them into:</p>
+<ul>
+<li>Mechanism</li>
+<li>Evidence</li>
+<li>Fit</li>
+<li>Risk</li>
+<li>Implementation</li>
+<li>Action</li>
+</ul>
+<h5 class="micro-heading" id="6-make-the-commercial-transition">6. Make the commercial transition</h5>
+<p>Connect the offer to the mechanism the audience has just used.</p>
+<h5 class="micro-heading" id="7-provide-a-private-decision-path">7. Provide a private decision path</h5>
+<p>Public energy can create superficial compliance. Allow private application or purchase.</p>
+<h5 class="micro-heading" id="8-deliver-immediate-reinforcement">8. Deliver immediate reinforcement</h5>
+<p>Provide a result, diagnostic, appointment, or first-step output before the audience leaves.</p>
+<h4 class="subsection-heading" id="primary-risk">Primary risk</h4>
+<p>Mistaking emotional intensity for durable state change.</p>
+<h4 class="subsection-heading" id="correction-10">Correction</h4>
+<p>Measure private behavior after the room, not applause inside it.</p>
+<h3 class="section-heading" id="28-virtual-live">28. Virtual live</h3>
+<p>Examples:</p>
+<ul>
+<li>Webinar</li>
+<li>Zoom workshop</li>
+<li>Virtual summit talk</li>
+<li>Live challenge session</li>
+<li>Livestream</li>
+<li>YouTube Live</li>
+<li>Instagram Live</li>
+</ul>
+<h4 class="subsection-heading" id="strong-behavioral-affordances-2">Strong behavioral affordances</h4>
+<ul>
+<li>Polling</li>
+<li>Chat</li>
+<li>Immediate digital action</li>
+<li>Demonstration</li>
+<li>Geographic reach</li>
+<li>Real-time branching</li>
+<li>Direct links</li>
+</ul>
+<h4 class="subsection-heading" id="how-to-use-the-container-2">How to use the container</h4>
+<h5 class="micro-heading" id="1-use-interaction-to-diagnose-not-merely-energize">1. Use interaction to diagnose, not merely energize</h5>
+<p>Ask questions that reveal:</p>
+<ul>
+<li>Current prediction</li>
+<li>Primary barrier</li>
+<li>Level of concern</li>
+<li>Implementation fear</li>
+</ul>
+<h5 class="micro-heading" id="2-require-an-active-behavior-at-each-major-transition">2. Require an active behavior at each major transition</h5>
+<p>Examples:</p>
+<ul>
+<li>Choose an explanation</li>
+<li>Enter a prediction</li>
+<li>Run a calculation</li>
+<li>Classify a situation</li>
+<li>Open a worksheet</li>
+<li>Inspect a demonstration</li>
+</ul>
+<h5 class="micro-heading" id="3-make-the-discrepancy-visible-on-screen">3. Make the discrepancy visible on screen</h5>
+<p>The audience should not need to infer the important difference.</p>
+<h5 class="micro-heading" id="4-use-barrier-specific-links-or-paths">4. Use barrier-specific links or paths</h5>
+<p>Examples:</p>
+<ul>
+<li>“See the mechanism”</li>
+<li>“Review implementation”</li>
+<li>“Estimate the cost”</li>
+<li>“Examine the evidence”</li>
+</ul>
+<h5 class="micro-heading" id="5-place-the-action-where-motivation-is-active">5. Place the action where motivation is active</h5>
+<p>Do not wait until after attention has collapsed to reveal the next step.</p>
+<h5 class="micro-heading" id="6-follow-up-according-to-observed-behavior">6. Follow up according to observed behavior</h5>
+<p>A person who selected “implementation concern” should not receive the same follow-up as someone who selected “not convinced it works.”</p>
+<h4 class="subsection-heading" id="primary-risk-2">Primary risk</h4>
+<p>Passive attendance being mistaken for learning or belief change.</p>
+<h4 class="subsection-heading" id="correction-11">Correction</h4>
+<p>Build observable participation into the state transitions.</p>
+<h3 class="section-heading" id="29-multi-session">29. Multi-session</h3>
+<p>Examples:</p>
+<ul>
+<li>Five-day challenge</li>
+<li>Bootcamp week</li>
+<li>Cohort kickoff and close day</li>
+<li>Weekly series</li>
+<li>Multi-part launch</li>
+<li>Multi-day seminar</li>
+</ul>
+<h4 class="subsection-heading" id="strong-behavioral-affordances-3">Strong behavioral affordances</h4>
+<ul>
+<li>Spaced updating</li>
+<li>Repeated retrieval</li>
+<li>Between-session application</li>
+<li>Community support</li>
+<li>Progressive commitment</li>
+<li>Capability development</li>
+</ul>
+<h4 class="subsection-heading" id="how-to-use-the-container-3">How to use the container</h4>
+<p>Assign one primary transition to each session.</p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Session</th>
+<th>Primary state change</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Unaware → Recognizing</td>
+<td>Situational cue and symptom classification</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Unconcerned → Prioritized</td>
+<td>Consequence and goal linkage</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Misattributing → Updated</td>
+<td>Prediction discrepancy and new model</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Unconvinced/uncertain → Confident</td>
+<td>Application, proof, and risk reduction</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Constrained → Acting</td>
+<td>Enablement, exchange, and prompt</td>
+</tr>
+</tbody>
+</table></div>
+<h5 class="micro-heading" id="at-the-start-of-each-session">At the start of each session</h5>
+<p>Ask participants to retrieve the prior model rather than re-teaching it immediately.</p>
+<h5 class="micro-heading" id="during-each-session">During each session</h5>
+<p>Have them perform a state-relevant action.</p>
+<h5 class="micro-heading" id="between-sessions">Between sessions</h5>
+<p>Assign a real-world observation or application.</p>
+<h5 class="micro-heading" id="at-the-next-session">At the next session</h5>
+<p>Use the result as evidence or diagnostic material.</p>
+<h5 class="micro-heading" id="before-the-offer">Before the offer</h5>
+<p>Ensure the audience can:</p>
+<ul>
+<li>Recognize the problem</li>
+<li>Explain the mechanism</li>
+<li>Apply it</li>
+<li>Understand the future</li>
+<li>Evaluate the exchange</li>
+</ul>
+<h4 class="subsection-heading" id="primary-risk-3">Primary risk</h4>
+<p>Adding more teaching without producing distinct state changes.</p>
+<h4 class="subsection-heading" id="correction-12">Correction</h4>
+<p>Each session must have one entry state, one exit state, and one transition test.</p>
+<h3 class="section-heading" id="30-asynchronous-and-recorded">30. Asynchronous and recorded</h3>
+<p>Examples:</p>
+<ul>
+<li>VSL</li>
+<li>Evergreen webinar</li>
+<li>Recorded event replay</li>
+<li>Course module</li>
+<li>Email/video sequence</li>
+<li>Podcast presentation</li>
+<li>Automated launch sequence</li>
+</ul>
+<h4 class="subsection-heading" id="strong-behavioral-affordances-4">Strong behavioral affordances</h4>
+<ul>
+<li>Consistency</li>
+<li>Editing precision</li>
+<li>Revisitation</li>
+<li>Scalability</li>
+<li>Controlled sequencing</li>
+<li>Distributed exposure</li>
+</ul>
+<h4 class="subsection-heading" id="how-to-use-the-container-4">How to use the container</h4>
+<h5 class="micro-heading" id="1-diagnose-early">1. Diagnose early</h5>
+<p>Use an opening question or self-selection choice.</p>
+<blockquote class="callout">
+<p>“Are you primarily trying to understand the mechanism, evaluate the evidence, or estimate implementation effort?”</p>
+</blockquote>
+<h5 class="micro-heading" id="2-create-explicit-prediction-pauses">2. Create explicit prediction pauses</h5>
+<p>Ask the viewer to predict before revealing the result.</p>
+<h5 class="micro-heading" id="3-use-chapters-or-branches">3. Use chapters or branches</h5>
+<p>Allow people to move to the unresolved barrier rather than forcing unnecessary repetition.</p>
+<h5 class="micro-heading" id="4-use-active-prompts">4. Use active prompts</h5>
+<ul>
+<li>Pause and calculate</li>
+<li>Write the answer</li>
+<li>Select the pattern</li>
+<li>Compare two cases</li>
+<li>Download and complete a diagnostic</li>
+</ul>
+<h5 class="micro-heading" id="5-repeat-retrieval-not-merely-exposure">5. Repeat retrieval, not merely exposure</h5>
+<p>Later messages should ask the audience to use the model again rather than simply hear it again.</p>
+<h5 class="micro-heading" id="6-use-behavior-to-route-follow-up">6. Use behavior to route follow-up</h5>
+<p>Clicks, watch patterns, assessment responses, and incomplete actions can indicate different barriers.</p>
+<h4 class="subsection-heading" id="primary-risk-4">Primary risk</h4>
+<p>Assuming passive completion means the state changed.</p>
+<h4 class="subsection-heading" id="correction-13">Correction</h4>
+<p>Require prediction, application, selection, or action.</p>
+<h3 class="section-heading" id="31-hybrid">31. Hybrid</h3>
+<p>Examples:</p>
+<ul>
+<li>In-person plus livestream</li>
+<li>Watch party with local host</li>
+<li>Central stage plus breakout rooms</li>
+<li>Main room plus application room</li>
+<li>Recorded teaching plus live implementation</li>
+</ul>
+<h4 class="subsection-heading" id="strong-behavioral-affordances-5">Strong behavioral affordances</h4>
+<ul>
+<li>Central expertise</li>
+<li>Local participation</li>
+<li>Wider reach</li>
+<li>Multiple forms of interaction</li>
+<li>Separation of teaching and application</li>
+</ul>
+<h4 class="subsection-heading" id="how-to-use-the-container-5">How to use the container</h4>
+<h5 class="micro-heading" id="1-design-separate-experience-maps">1. Design separate experience maps</h5>
+<p>Do not treat the main-room attendee, remote viewer, and watch-party participant as equivalent.</p>
+<h5 class="micro-heading" id="2-assign-local-facilitators-a-specific-behavioral-job">2. Assign local facilitators a specific behavioral job</h5>
+<p>Examples:</p>
+<ul>
+<li>Surface predictions</li>
+<li>Guide application</li>
+<li>Collect barriers</li>
+<li>Support action</li>
+</ul>
+<h5 class="micro-heading" id="3-standardize-the-invariant-proposition">3. Standardize the invariant proposition</h5>
+<p>All facilitators must teach the same causal model.</p>
+<h5 class="micro-heading" id="4-adapt-participation-to-the-setting">4. Adapt participation to the setting</h5>
+<p>Remote participants may need digital polls.</p>
+<p>Local groups may use discussion and worksheets.</p>
+<h5 class="micro-heading" id="5-give-each-audience-a-direct-action-environment">5. Give each audience a direct action environment</h5>
+<p>Do not make remote attendees navigate a process built only for the physical room.</p>
+<h5 class="micro-heading" id="6-reinforce-across-environments">6. Reinforce across environments</h5>
+<p>Every participant should receive an immediate result or next step.</p>
+<h4 class="subsection-heading" id="primary-risk-5">Primary risk</h4>
+<p>Unequal experiences creating unequal confidence and action.</p>
+<h4 class="subsection-heading" id="correction-14">Correction</h4>
+<p>Design each participation condition as its own behavioral path.</p>
+<h3 class="section-heading" id="32-embedded">32. Embedded</h3>
+<p>Examples:</p>
+<ul>
+<li>Someone else’s stage</li>
+<li>Podcast interview</li>
+<li>Guest training</li>
+<li>Joint-venture presentation</li>
+<li>Affiliate promotion</li>
+<li>Conference talk</li>
+<li>Partner workshop</li>
+</ul>
+<h4 class="subsection-heading" id="strong-behavioral-affordances-6">Strong behavioral affordances</h4>
+<ul>
+<li>Transferred attention</li>
+<li>Contextual trust</li>
+<li>Relevance supplied by the host</li>
+<li>Access to a new audience</li>
+</ul>
+<h4 class="subsection-heading" id="how-to-use-the-container-6">How to use the container</h4>
+<h5 class="micro-heading" id="1-use-the-host-context-bridge">1. Use the host-context bridge</h5>
+<p>Explain why this topic belongs in the host’s environment.</p>
+<blockquote class="callout">
+<p>“The reason this matters to this audience is…”</p>
+</blockquote>
+<h5 class="micro-heading" id="2-produce-one-minimum-viable-state-change">2. Produce one minimum viable state change</h5>
+<p>A borrowed audience may not tolerate the entire sales architecture.</p>
+<p>Choose the most valuable transition:</p>
+<ul>
+<li>Recognition</li>
+<li>Reframe</li>
+<li>Diagnostic</li>
+<li>Confidence</li>
+<li>Next action</li>
+</ul>
+<h5 class="micro-heading" id="3-protect-host-trust">3. Protect host trust</h5>
+<p>State the commercial relationship clearly.</p>
+<h5 class="micro-heading" id="4-deliver-standalone-value">4. Deliver standalone value</h5>
+<p>The person should benefit even if they do not continue.</p>
+<h5 class="micro-heading" id="5-make-the-offer-transition-explicit">5. Make the offer transition explicit</h5>
+<p>Do not disguise the shift.</p>
+<blockquote class="callout">
+<p>“The framework explains the mechanism. The offer is the implementation system for applying it.”</p>
+</blockquote>
+<h5 class="micro-heading" id="6-use-one-proportionate-next-action">6. Use one proportionate next action</h5>
+<p>The next action should continue the state change outside the borrowed environment.</p>
+<h4 class="subsection-heading" id="primary-risk-6">Primary risk</h4>
+<p>Using transferred trust as a substitute for evidence.</p>
+<h4 class="subsection-heading" id="correction-15">Correction</h4>
+<p>Borrowed trust opens attention; the proposition must still earn confidence.</p>
+<h3 class="section-heading" id="33-interactive-decision-containers">33. Interactive decision containers</h3>
+<p>Examples:</p>
+<ul>
+<li>Sales page</li>
+<li>Landing page</li>
+<li>Assessment</li>
+<li>Calculator</li>
+<li>Configurator</li>
+<li>Chatbot</li>
+<li>Application page</li>
+<li>Proposal</li>
+<li>Checkout</li>
+<li>Booking flow</li>
+</ul>
+<h4 class="subsection-heading" id="strong-behavioral-affordances-7">Strong behavioral affordances</h4>
+<ul>
+<li>Self-selection</li>
+<li>Personalization</li>
+<li>Comparison</li>
+<li>Inspectability</li>
+<li>Action proximity</li>
+<li>Branching</li>
+<li>Immediate feedback</li>
+</ul>
+<h4 class="subsection-heading" id="how-to-use-the-container-7">How to use the container</h4>
+<h5 class="micro-heading" id="1-diagnose-the-barrier">1. Diagnose the barrier</h5>
+<p>Ask only questions that change the path.</p>
+<h5 class="micro-heading" id="2-show-state-relevant-information">2. Show state-relevant information</h5>
+<ul>
+<li>Mechanism explanation for misattribution</li>
+<li>Evidence for doubt</li>
+<li>Process map for uncertainty</li>
+<li>Simpler next step for constraint</li>
+</ul>
+<h5 class="micro-heading" id="3-provide-a-recommended-path">3. Provide a recommended path</h5>
+<p>Do not force the user to construct the choice unaided.</p>
+<h5 class="micro-heading" id="4-allow-inspection">4. Allow inspection</h5>
+<p>The person should be able to review:</p>
+<ul>
+<li>Fit</li>
+<li>Evidence</li>
+<li>Price</li>
+<li>Effort</li>
+<li>Terms</li>
+<li>Implementation</li>
+<li>Risks</li>
+<li>Alternatives</li>
+</ul>
+<h5 class="micro-heading" id="5-preserve-progress">5. Preserve progress</h5>
+<p>Do not punish delay with total reset.</p>
+<h5 class="micro-heading" id="6-reinforce-completion">6. Reinforce completion</h5>
+<p>Provide immediate output, confirmation, or setup.</p>
+<h4 class="subsection-heading" id="primary-risk-7">Primary risk</h4>
+<p>Excessive branching or choice creating new cognitive friction.</p>
+<h4 class="subsection-heading" id="correction-16">Correction</h4>
+<p>Use the smallest number of questions needed to route meaningfully.</p>
+<h2 class="part-heading" id="part-xiv-selecting-the-right-container">Part XIV: Selecting the right container</h2>
+<h3 class="section-heading" id="34-match-the-transition-to-the-affordance">34. Match the transition to the affordance</h3>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Required state change</th>
+<th>Useful container affordance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recognition</td>
+<td>Contextual salience, visual contrast, situational specificity</td>
+</tr>
+<tr>
+<td>Prioritization</td>
+<td>Time for consequence modeling and goal linkage</td>
+</tr>
+<tr>
+<td>Causal-model updating</td>
+<td>Prediction, demonstration, interaction, explanation</td>
+</tr>
+<tr>
+<td>Confidence</td>
+<td>Observability, inspectability, relevant proof</td>
+</tr>
+<tr>
+<td>Risk reduction</td>
+<td>Persistence, process transparency, comparison, reversibility</td>
+</tr>
+<tr>
+<td>Enablement</td>
+<td>Proximity to action, interactivity, guided completion</td>
+</tr>
+<tr>
+<td>Coordination</td>
+<td>Shared presence, common artifact, stakeholder participation</td>
+</tr>
+<tr>
+<td>Prompting</td>
+<td>Timing, immediacy, direct action</td>
+</tr>
+<tr>
+<td>Reinforcement</td>
+<td>Product experience, onboarding, progress feedback</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not select a webinar because webinars are familiar.</p>
+<p>Select it because its affordances support the required transition.</p>
+<h2 class="part-heading" id="part-xv-the-commercial-transition">Part XV: The commercial transition</h2>
+<h3 class="section-heading" id="35-how-to-move-from-teaching-to-the-offer">35. How to move from teaching to the offer</h3>
+<p>A commercial transition works when the offer appears as a logical implementation of the causal model.</p>
+<p>Use this sequence.</p>
+<h4 class="subsection-heading" id="1-restate-the-diagnosed-pattern">1. Restate the diagnosed pattern</h4>
+<blockquote class="callout">
+<p>“You have seen that the issue is late dependency discovery rather than insufficient activity.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="2-restate-the-mechanism">2. Restate the mechanism</h4>
+<blockquote class="callout">
+<p>“The pattern changes when dependencies become visible before work is committed.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="3-separate-understanding-from-implementation">3. Separate understanding from implementation</h4>
+<blockquote class="callout">
+<p>“Understanding the mechanism allows diagnosis. Changing it consistently requires a repeatable process, tools, and team routines.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="4-introduce-the-offer-as-the-implementation-vehicle">4. Introduce the offer as the implementation vehicle</h4>
+<blockquote class="callout">
+<p>“The program installs that process and supports the team through the first planning cycles.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="5-map-each-offer-component-to-a-barrier">5. Map each offer component to a barrier</h4>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>Offer component</th>
+<th>Behavioral barrier addressed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diagnostic</td>
+<td>Misattribution</td>
+</tr>
+<tr>
+<td>Implementation plan</td>
+<td>Uncertainty</td>
+</tr>
+<tr>
+<td>Templates</td>
+<td>Practical friction</td>
+</tr>
+<tr>
+<td>Coaching</td>
+<td>Capability</td>
+</tr>
+<tr>
+<td>Stakeholder workshop</td>
+<td>Coordination</td>
+</tr>
+<tr>
+<td>Progress dashboard</td>
+<td>Reinforcement</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="subsection-heading" id="6-state-fit-and-non-fit">6. State fit and non-fit</h4>
+<blockquote class="callout">
+<p>“This is appropriate for teams with recurring late dependency discovery. It is not designed for organizations whose primary issue is insufficient demand or severe understaffing.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="7-present-the-complete-exchange">7. Present the complete exchange</h4>
+<p>Include:</p>
+<ul>
+<li>Price</li>
+<li>Time</li>
+<li>Required participation</li>
+<li>Disruption</li>
+<li>Dependencies</li>
+<li>Remaining risk</li>
+<li>Exit conditions</li>
+</ul>
+<h4 class="subsection-heading" id="8-give-the-proportionate-next-action">8. Give the proportionate next action</h4>
+<p>The transition formula is:</p>
+<blockquote class="callout">
+<p><strong>Diagnosed mechanism → Implementation gap → Offer as mechanism delivery → Component-to-barrier mapping → Fit/non-fit → Complete exchange → Next action</strong></p>
+</blockquote>
+<p>This prevents the offer from feeling disconnected or inserted.</p>
+<h2 class="part-heading" id="part-xvi-handoffs-and-routing">Part XVI: Handoffs and routing</h2>
+<h3 class="section-heading" id="36-preserve-the-state-across-containers">36. Preserve the state across containers</h3>
+<p>A person should not have to restart the decision process at every handoff.</p>
+<p>Each handoff should carry a <strong>state packet</strong>:</p>
+<ol>
+<li>What the person recognized</li>
+<li>What model they accepted or tested</li>
+<li>What evidence they observed</li>
+<li>What action they completed</li>
+<li>What barrier remains</li>
+<li>What the next container will resolve</li>
+</ol>
+<p>Example:</p>
+<blockquote class="callout">
+<p>“You identified late dependency discovery as the most likely constraint. The next session shows the implementation sequence and helps you estimate the workload for your team.”</p>
+</blockquote>
+<p>That is stronger than:</p>
+<blockquote class="callout">
+<p>“Join the next webinar to learn more.”</p>
+</blockquote>
+<h4 class="subsection-heading" id="self-selection-paths">Self-selection paths</h4>
+<p>Provide choices such as:</p>
+<ul>
+<li>See how the mechanism works</li>
+<li>Review the evidence</li>
+<li>Estimate implementation effort</li>
+<li>Compare alternatives</li>
+<li>Understand the risk controls</li>
+<li>Start the assessment</li>
+<li>Invite a stakeholder</li>
+</ul>
+<p>The choice is not merely navigation. It is behavioral diagnosis.</p>
+<h2 class="part-heading" id="part-xvii-design-the-decision-environment">Part XVII: Design the decision environment</h2>
+<h3 class="section-heading" id="37-make-the-complete-decision-inspectable">37. Make the complete decision inspectable</h3>
+<p>Near action, the environment should answer:</p>
+<ol>
+<li>Is this relevant to my situation?</li>
+<li>What problem does it solve?</li>
+<li>Why does the problem occur?</li>
+<li>How does this approach change the mechanism?</li>
+<li>What should I reasonably expect?</li>
+<li>What evidence supports that expectation?</li>
+<li>What will implementation require?</li>
+<li>What does it cost?</li>
+<li>What risk remains?</li>
+<li>Who is it not for?</li>
+<li>What happens if it underperforms?</li>
+<li>What exactly happens when I act?</li>
+</ol>
+<p>The decision environment should not merely increase desire.</p>
+<p>It should reduce:</p>
+<ul>
+<li>Ambiguity</li>
+<li>Comparison difficulty</li>
+<li>Hidden effort</li>
+<li>Process uncertainty</li>
+<li>Downside uncertainty</li>
+<li>Action friction</li>
+</ul>
+<h2 class="part-heading" id="part-xviii-measurement">Part XVIII: Measurement</h2>
+<h3 class="section-heading" id="38-test-the-state-change-directly">38. Test the state change directly</h3>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th>State change</th>
+<th>Stronger transition evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unaware → Recognizing</td>
+<td>Person correctly classifies their situation</td>
+</tr>
+<tr>
+<td>Unconcerned → Prioritized</td>
+<td>Person allocates time, attention, or resources</td>
+</tr>
+<tr>
+<td>Misattributing → Updated</td>
+<td>Person makes a different prediction on a new case</td>
+</tr>
+<tr>
+<td>Unconvinced → Confident</td>
+<td>Person accepts a test or narrows the unresolved claim</td>
+</tr>
+<tr>
+<td>Uncertain → Risk acceptable</td>
+<td>Person identifies bounded residual risk and proceeds</td>
+</tr>
+<tr>
+<td>Constrained → Enabled</td>
+<td>Person completes the action with lower effort or abandonment</td>
+</tr>
+<tr>
+<td>Uncoordinated → Aligned</td>
+<td>Group agrees on criteria, roles, and decision process</td>
+</tr>
+<tr>
+<td>Unprompted → Acting</td>
+<td>Action begins in the intended context and window</td>
+</tr>
+<tr>
+<td>Unreinforced → Adopted</td>
+<td>First value and repeated use occur</td>
+</tr>
+</tbody>
+</table></div>
+<p>Clicks, views, and engagement can support diagnosis, but they do not prove the state changed.</p>
+<h4 class="subsection-heading" id="triangulate">Triangulate</h4>
+<p>Measure:</p>
+<ol>
+<li>What the person says</li>
+<li>What they predict</li>
+<li>What they choose</li>
+<li>What they do</li>
+<li>What they continue doing later</li>
+</ol>
+<h2 class="part-heading" id="part-xix-behavioral-experimentation">Part XIX: Behavioral experimentation</h2>
+<h3 class="section-heading" id="39-test-mechanisms-not-just-executions">39. Test mechanisms, not just executions</h3>
+<p>Use this hypothesis structure:</p>
+<blockquote class="callout">
+<p><strong>[Audience]</strong> is not performing <strong>[target behavior]</strong> because <strong>[blocking state and mechanism]</strong>. If we introduce <strong>[state-flip mechanism]</strong> through <strong>[intervention]</strong>, then <strong>[proximal state measure]</strong> should change before <strong>[commercial outcome]</strong> changes.</p>
+</blockquote>
+<p>Example:</p>
+<blockquote class="callout">
+<p>Department leaders are not booking because implementation feels unpredictable. If we provide a process map, responsibility matrix, and two-week checkpoint, stated implementation uncertainty and booking abandonment should decline before closed sales increase.</p>
+</blockquote>
+<h4 class="subsection-heading" id="the-testing-sequence">The testing sequence</h4>
+<h5 class="micro-heading" id="1-diagnostic-test">1. Diagnostic test</h5>
+<p>Is the presumed barrier actually present?</p>
+<h5 class="micro-heading" id="2-mechanism-test">2. Mechanism test</h5>
+<p>Does the proposed intervention alter the target prediction, belief, or constraint?</p>
+<h5 class="micro-heading" id="3-execution-test">3. Execution test</h5>
+<p>Which way of expressing the intervention works best in the container?</p>
+<h5 class="micro-heading" id="4-routing-test">4. Routing test</h5>
+<p>Does sending people to barrier-specific paths improve movement?</p>
+<h5 class="micro-heading" id="5-outcome-test">5. Outcome test</h5>
+<p>Does the state change produce higher-quality action?</p>
+<p>Do not begin with button color, headline wording, or visual treatment when the underlying mechanism has not been tested.</p>
+<h3 class="section-heading" id="40-quality-guardrails">40. Quality guardrails</h3>
+<p>A conversion increase is not successful if it also creates:</p>
+<ul>
+<li>More cancellations</li>
+<li>Poorer-fit customers</li>
+<li>Greater regret</li>
+<li>Lower adoption</li>
+<li>Higher support burden</li>
+<li>More refunds</li>
+<li>Reduced trust</li>
+<li>Lower long-term value</li>
+</ul>
+<p>A successful behavioral intervention should improve both:</p>
+<ul>
+<li>The likelihood of appropriate action</li>
+<li>The quality and stability of that action</li>
+</ul>
+<h2 class="part-heading" id="part-xx-operational-planning-tools">Part XX: Operational planning tools</h2>
+<h3 class="section-heading" id="41-the-state-flip-brief">41. The state-flip brief</h3>
+<p>Complete this for every primary transition.</p>
+<blockquote class="callout">
+<p><strong>Current state</strong><br/>
+What does the person currently notice, believe, predict, value, fear, or do?</p>
+<p><strong>Current-state evidence</strong><br/>
+What behavior indicates this state?</p>
+<p><strong>Target state</strong><br/>
+What must be different afterward?</p>
+<p><strong>Dominant barrier</strong><br/>
+What keeps the current state stable?</p>
+<p><strong>State-flip mechanism</strong><br/>
+What psychological, informational, social, or practical process can change it?</p>
+<p><strong>Intervention</strong><br/>
+What will the person actually predict, observe, compare, calculate, practice, or experience?</p>
+<p><strong>Container</strong><br/>
+Which environment best supports that intervention?</p>
+<p><strong>Transition test</strong><br/>
+What behavior will demonstrate that the state changed?</p>
+<p><strong>Failure interpretation</strong><br/>
+If the transition does not occur, what alternative barrier is likely?</p>
+<p><strong>Routing rule</strong><br/>
+What comes next after success or failure?</p>
+</blockquote>
+<h3 class="section-heading" id="42-the-complete-campaign-brief">42. The complete campaign brief</h3>
+<blockquote class="callout">
+<p>When <strong>[person or decision group]</strong> encounters <strong>[specific situation]</strong>, they currently <strong>[status-quo behavior]</strong> because <strong>[dominant barrier and maintaining mechanism]</strong>. We need them to <strong>[observable target behavior]</strong>.</p>
+<p>We will create recognition through <strong>[situational cue, symptom cluster, and self-classification]</strong>. We will establish significance through <strong>[goal linkage, consequence, trajectory, or opportunity cost]</strong>.</p>
+<p>Where the current causal model is blocking action, we will elicit <strong>[prediction]</strong>, reveal <strong>[diagnostic observation]</strong>, make <strong>[discrepancy]</strong> explicit, and supply <strong>[better causal model]</strong>. The audience will apply the model through <strong>[diagnostic, calculation, comparison, or small test]</strong>.</p>
+<p>We will make the future concrete through <strong>[process walkthrough, simulation, or sample output]</strong>. We will resolve <strong>[specific uncertainty]</strong> using <strong>[matched evidence]</strong> and reduce <strong>[specific risk]</strong> through <strong>[transparency, reversibility, control, or recovery]</strong>.</p>
+<p>We will remove <strong>[specific friction]</strong> by <strong>[eliminating, automating, delegating, simplifying, or scaffolding the action]</strong>. We will prompt <strong>[specific behavior]</strong> when <strong>[trigger]</strong> occurs and immediately reinforce it through <strong>[result, progress, or first value]</strong>.</p>
+<p>We will know the state changed when <strong>[proximal behavior]</strong> occurs, followed by <strong>[commercial or adoption outcome]</strong>.</p>
+</blockquote>
+<h3 class="section-heading" id="43-the-container-design-brief">43. The container design brief</h3>
+<blockquote class="callout">
+<p><strong>Container</strong><br/>
+What bounded 1:many experience is being designed?</p>
+<p><strong>Classification</strong><br/>
+What are its delivery environment, temporal structure, audience relationship, participation structure, and action proximity?</p>
+<p><strong>Entry state</strong><br/>
+What does the audience currently notice, believe, predict, fear, and do?</p>
+<p><strong>Exit state</strong><br/>
+What should be different when the container ends?</p>
+<p><strong>Primary state-flip mechanism</strong><br/>
+What will actually cause that change?</p>
+<p><strong>Audience behavior inside the container</strong><br/>
+What must they predict, select, calculate, diagnose, practice, compare, or decide?</p>
+<p><strong>Causal proposition</strong><br/>
+What mechanism must remain consistent?</p>
+<p><strong>Evidence</strong><br/>
+Which uncertainty must be resolved, and how will it be made inspectable?</p>
+<p><strong>Commercial transition</strong><br/>
+How does the offer follow logically from the mechanism?</p>
+<p><strong>Action</strong><br/>
+What proportionate behavior should occur?</p>
+<p><strong>Action preview</strong><br/>
+What happens when they act?</p>
+<p><strong>Handoff</strong><br/>
+What state must the next container inherit?</p>
+<p><strong>Reinforcement</strong><br/>
+What immediate value follows action?</p>
+<p><strong>Transition test</strong><br/>
+What evidence will demonstrate state change?</p>
+</blockquote>
+<h3 class="section-heading" id="44-the-individual-asset-brief">44. The individual asset brief</h3>
+<blockquote class="callout">
+<p><strong>Audience state:</strong><br/>
+Who is this for, and what blocks the next action?</p>
+<p><strong>State-change job:</strong><br/>
+Move the person from <strong>[current state]</strong> to <strong>[target state]</strong>.</p>
+<p><strong>Mechanism:</strong><br/>
+What will cause the change?</p>
+<p><strong>Execution:</strong><br/>
+What will the person see, hear, predict, calculate, compare, or do?</p>
+<p><strong>Proof:</strong><br/>
+Which uncertainty will be reduced?</p>
+<p><strong>Action:</strong><br/>
+What single behavior should occur?</p>
+<p><strong>Handoff:</strong><br/>
+What unresolved question will the next asset or container address?</p>
+<p><strong>Measurement:</strong><br/>
+What observable response indicates the transition occurred?</p>
+</blockquote>
+<p>An asset without a specified state, mechanism, and transition test is merely content.</p>
+<h2 class="part-heading" id="part-xxi-worked-cross-container-example">Part XXI: Worked cross-container example</h2>
+<h3 class="section-heading" id="45-project-delivery-improvement-offer">45. Project-delivery improvement offer</h3>
+<p>A company sells a system that improves complex project delivery.</p>
+<h4 class="subsection-heading" id="behavioral-target">Behavioral target</h4>
+<p>A department leader experiencing repeated late-stage delays should complete a workflow diagnostic and book an implementation review.</p>
+<h4 class="subsection-heading" id="current-state">Current state</h4>
+<p>The leader:</p>
+<ul>
+<li>Recognizes the delays</li>
+<li>Believes the issue is insufficient team effort</li>
+<li>Responds by increasing activity</li>
+<li>Is uncertain about implementation effort</li>
+<li>Has not prioritized a formal diagnostic</li>
+</ul>
+<h4 class="subsection-heading" id="invariant-proposition">Invariant proposition</h4>
+<blockquote class="callout">
+<p>Projects that appear healthy until the final weeks are often not suffering from insufficient effort. Hidden dependencies enter the process too late. Increasing activity without exposing those dependencies increases work in progress and makes completion less predictable. The system identifies dependency risk earlier and changes how work is committed.</p>
+</blockquote>
+<h4 class="subsection-heading" id="container-1-embedded-podcast">Container 1: Embedded podcast</h4>
+<h5 class="micro-heading" id="target-transition">Target transition</h5>
+<p>Unaware or loosely aware → Self-recognizing</p>
+<h5 class="micro-heading" id="mechanism">Mechanism</h5>
+<p>Situational cue and symptom clustering.</p>
+<h5 class="micro-heading" id="execution">Execution</h5>
+<p>The seller describes:</p>
+<ul>
+<li>Projects remaining green until late</li>
+<li>Rising activity</li>
+<li>More late handoffs</li>
+<li>Increased unpredictability</li>
+</ul>
+<p>The host asks listeners to identify whether this pattern occurs in their organization.</p>
+<h5 class="micro-heading" id="transition-test">Transition test</h5>
+<p>The listener selects or downloads a dependency-risk checklist.</p>
+<h4 class="subsection-heading" id="container-2-short-recorded-video">Container 2: Short recorded video</h4>
+<h5 class="micro-heading" id="target-transition-2">Target transition</h5>
+<p>Misattributing → Questioning the old model</p>
+<h5 class="micro-heading" id="mechanism-2">Mechanism</h5>
+<p>Prediction elicitation and diagnostic discrepancy.</p>
+<h5 class="micro-heading" id="execution-2">Execution</h5>
+<p>The viewer is asked:</p>
+<blockquote class="callout">
+<p>“If insufficient effort is the cause, what should happen when activity increases?”</p>
+</blockquote>
+<p>The video reveals a project in which activity rose while predictability fell.</p>
+<p>It then makes the discrepancy explicit.</p>
+<h5 class="micro-heading" id="transition-test-2">Transition test</h5>
+<p>The viewer chooses which explanation better fits the pattern.</p>
+<h4 class="subsection-heading" id="container-3-virtual-workshop">Container 3: Virtual workshop</h4>
+<h5 class="micro-heading" id="target-transition-3">Target transition</h5>
+<p>Questioning old model → Updated causal model</p>
+<h5 class="micro-heading" id="mechanism-3">Mechanism</h5>
+<p>Causal explanation and guided self-application.</p>
+<h5 class="micro-heading" id="execution-3">Execution</h5>
+<p>Participants:</p>
+<ol>
+<li>Map a recent delayed project.</li>
+<li>Identify when dependencies became visible.</li>
+<li>Compare activity levels with unfinished work.</li>
+<li>Predict what would happen if active work were reduced.</li>
+<li>Apply the model to a second project.</li>
+</ol>
+<h5 class="micro-heading" id="transition-test-3">Transition test</h5>
+<p>Participants correctly diagnose whether the primary constraint is effort, capacity, or late dependency discovery.</p>
+<h4 class="subsection-heading" id="container-4-interactive-diagnostic">Container 4: Interactive diagnostic</h4>
+<h5 class="micro-heading" id="target-transition-4">Target transition</h5>
+<p>General understanding → Personal relevance</p>
+<h5 class="micro-heading" id="mechanism-4">Mechanism</h5>
+<p>Self-generated diagnosis.</p>
+<h5 class="micro-heading" id="execution-4">Execution</h5>
+<p>The leader answers questions about:</p>
+<ul>
+<li>Work in progress</li>
+<li>Timing of dependency discovery</li>
+<li>Rework</li>
+<li>Handoffs</li>
+<li>Planning predictability</li>
+</ul>
+<p>The system produces a personalized constraint map.</p>
+<h5 class="micro-heading" id="transition-test-4">Transition test</h5>
+<p>The leader views a result-specific recommendation.</p>
+<h4 class="subsection-heading" id="container-5-case-walkthrough">Container 5: Case walkthrough</h4>
+<h5 class="micro-heading" id="target-transition-5">Target transition</h5>
+<p>Understanding → Confidence</p>
+<h5 class="micro-heading" id="mechanism-5">Mechanism</h5>
+<p>Causal similarity and process observability.</p>
+<h5 class="micro-heading" id="execution-5">Execution</h5>
+<p>The walkthrough shows:</p>
+<ul>
+<li>Starting condition</li>
+<li>Constraints</li>
+<li>Intervention</li>
+<li>Implementation effort</li>
+<li>Timing</li>
+<li>Result</li>
+<li>Failure points</li>
+<li>Remaining uncertainty</li>
+</ul>
+<h5 class="micro-heading" id="transition-test-5">Transition test</h5>
+<p>The leader moves from “Does this work?” to a specific question about their conditions.</p>
+<h4 class="subsection-heading" id="container-6-application-room">Container 6: Application room</h4>
+<h5 class="micro-heading" id="target-transition-6">Target transition</h5>
+<p>Uncertain and constrained → Risk acceptable and enabled</p>
+<h5 class="micro-heading" id="mechanism-6">Mechanism</h5>
+<p>Process transparency, downside control, and friction reduction.</p>
+<h5 class="micro-heading" id="execution-6">Execution</h5>
+<p>The seller shows:</p>
+<ul>
+<li>First 30 days</li>
+<li>Team responsibilities</li>
+<li>Required data</li>
+<li>Time commitment</li>
+<li>Two-week checkpoint</li>
+<li>Success criteria</li>
+<li>Exit path</li>
+<li>Support model</li>
+</ul>
+<h5 class="micro-heading" id="transition-test-6">Transition test</h5>
+<p>The leader identifies the remaining risk and accepts a scoped next step.</p>
+<h4 class="subsection-heading" id="container-7-decision-environment">Container 7: Decision environment</h4>
+<h5 class="micro-heading" id="target-transition-7">Target transition</h5>
+<p>Evaluating → Acting</p>
+<h5 class="micro-heading" id="mechanism-7">Mechanism</h5>
+<p>Complete exchange, comparison clarity, and cue-action binding.</p>
+<h5 class="micro-heading" id="execution-7">Execution</h5>
+<p>The page or proposal shows:</p>
+<ul>
+<li>Fit and non-fit</li>
+<li>Mechanism</li>
+<li>Evidence</li>
+<li>Timeline</li>
+<li>Work required</li>
+<li>Price</li>
+<li>Residual risk</li>
+<li>Alternatives</li>
+<li>Exact application process</li>
+</ul>
+<h5 class="micro-heading" id="prompt">Prompt</h5>
+<blockquote class="callout">
+<p>“Complete the eight-minute implementation assessment. You will receive a preliminary resource plan and can then decide whether to schedule the review.”</p>
+</blockquote>
+<h5 class="micro-heading" id="transition-test-7">Transition test</h5>
+<p>Assessment completion and review booking.</p>
+<h4 class="subsection-heading" id="container-8-post-action-experience">Container 8: Post-action experience</h4>
+<h5 class="micro-heading" id="target-transition-8">Target transition</h5>
+<p>Committed → Reinforced</p>
+<h5 class="micro-heading" id="mechanism-8">Mechanism</h5>
+<p>Expectation confirmation and rapid first value.</p>
+<h5 class="micro-heading" id="execution-8">Execution</h5>
+<p>The leader immediately receives:</p>
+<ul>
+<li>Preliminary risk map</li>
+<li>Resource estimate</li>
+<li>Preparation checklist</li>
+<li>Named implementation contact</li>
+<li>First meeting agenda</li>
+</ul>
+<h5 class="micro-heading" id="transition-test-8">Transition test</h5>
+<p>The leader completes preparation and attends the review with the correct stakeholders.</p>
+<h2 class="part-heading" id="part-xxii-the-complete-methodology-in-one-statement">Part XXII: The complete methodology in one statement</h2>
+<blockquote class="callout">
+<p><strong>Behavioral State-Change Selling is a closed-loop 1:many decision system that specifies an observable behavior, diagnoses the state currently preventing it, identifies the psychological, informational, social, or practical mechanism capable of changing that state, builds an intervention around that mechanism, expresses the intervention through the native affordances of the appropriate sales container, tests whether the intended transition occurred, routes the person toward the next relevant state, and reinforces the behavior after commitment.</strong></p>
+<p><strong>It creates recognition through situational cueing and self-classification; priority through goal linkage, trajectory, and consequence; causal-model change through prediction, diagnostic discrepancy, and model replacement; confidence through uncertainty-specific evidence and active verification; risk acceptance through transparency, control, and reversibility; feasibility through friction removal and scaffolding; alignment through shared criteria and role clarity; action through cue-response binding; and adoption through first value, progress, and recovery support.</strong></p>
+<p><strong>Its cross-channel consistency comes from preserving the problem definition, causal mechanism, value logic, and meaning of the offer while adapting the expression, evidence, interaction, participation, and requested action to the audience’s state and the container’s capabilities.</strong></p>
+</blockquote>
+<p>The governing rules are:</p>
+<blockquote class="callout">
+<p><strong>Diagnose before persuading.</strong></p>
+</blockquote>
+<blockquote class="callout">
+<p><strong>Name the state and the mechanism that will change it.</strong></p>
+</blockquote>
+<blockquote class="callout">
+<p><strong>Do not confuse a format with a behavioral mechanism.</strong></p>
+</blockquote>
+<blockquote class="callout">
+<p><strong>Make the audience predict, observe, compare, apply, or act—not merely listen.</strong></p>
+</blockquote>
+<blockquote class="callout">
+<p><strong>Use the minimum sufficient intervention.</strong></p>
+</blockquote>
+<blockquote class="callout">
+<p><strong>Assign every container one primary state transition.</strong></p>
+</blockquote>
+<blockquote class="callout">
+<p><strong>Preserve the causal proposition across every handoff.</strong></p>
+</blockquote>
+<blockquote class="callout">
+<p><strong>Ask for the smallest action that meaningfully advances the decision.</strong></p>
+</blockquote>
+<blockquote class="callout">
+<p><strong>Test the state change directly.</strong></p>
+</blockquote>
+<blockquote class="callout">
+<p><strong>Reinforce successful progress after commitment.</strong></p>
+</blockquote>
+
+      </article>
+
+      <footer class="footer"><strong>Behavioral State-Change Selling</strong> · Complete unified reference</footer>
+    </main>
+  </div>
+
+  <button class="back-top" id="backTop" type="button" aria-label="Back to top">↑</button>
+
+  <script>
+    (() => {
+      const progress = document.getElementById('scroll-progress');
+      const backTop = document.getElementById('backTop');
+      const tocLinks = [...document.querySelectorAll('#toc a')];
+      const headings = tocLinks.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+
+      function onScroll() {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        progress.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + '%';
+        backTop.classList.toggle('visible', doc.scrollTop > 700);
+      }
+      document.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      const observer = new IntersectionObserver(entries => {
+        const visible = entries
+          .filter(entry => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (!visible.length) return;
+        const id = visible[0].target.id;
+        tocLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + id));
+      }, { rootMargin: '-12% 0px -78% 0px', threshold: 0 });
+
+      headings.forEach(h => observer.observe(h));
+    })();
+  </script>
+</body>
+</html>

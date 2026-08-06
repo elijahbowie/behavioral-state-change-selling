@@ -1,0 +1,187 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import {
+  CLIENT_CAPABILITIES_META_KEY,
+  MAX_BODY_BYTES,
+  MCP_PROTOCOL_VERSION,
+  PROTOCOL_VERSION_META_KEY,
+  gateHttpRequest,
+  readBodyWithCap,
+  validateModernMcpPost,
+} from "../src/index.js";
+
+function modernBody(method: string, name?: string): unknown {
+  return {
+    jsonrpc: "2.0",
+    id: 1,
+    method,
+    params: {
+      ...(name ? { name, arguments: {} } : {}),
+      _meta: {
+        [PROTOCOL_VERSION_META_KEY]: MCP_PROTOCOL_VERSION,
+        [CLIENT_CAPABILITIES_META_KEY]: { tools: {} },
+      },
+    },
+  };
+}
+
+describe("MCP HTTP headers / envelope", () => {
+  it("accepts a valid tools/call envelope", () => {
+    const body = modernBody("tools/call", "bscs_diagnose");
+    const request = new Request("https://mcp.example.com/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "mcp-protocol-version": MCP_PROTOCOL_VERSION,
+        "mcp-method": "tools/call",
+        "mcp-name": "bscs_diagnose",
+      },
+      body: JSON.stringify(body),
+    });
+    assert.equal(validateModernMcpPost(request, body), null);
+  });
+
+  it("rejects protocol version mismatch", () => {
+    const body = modernBody("tools/list");
+    (body as { params: { _meta: Record<string, string> } }).params._meta[
+      PROTOCOL_VERSION_META_KEY
+    ] = "2025-11-25";
+    const request = new Request("https://mcp.example.com/mcp", {
+      method: "POST",
+      headers: {
+        "mcp-protocol-version": MCP_PROTOCOL_VERSION,
+        "mcp-method": "tools/list",
+      },
+      body: "{}",
+    });
+    const res = validateModernMcpPost(request, body);
+    assert.ok(res);
+    assert.equal(res.status, 400);
+  });
+
+  it("requires Mcp-Name only for tools/call", () => {
+    const listBody = modernBody("tools/list");
+    const listReq = new Request("https://mcp.example.com/mcp", {
+      method: "POST",
+      headers: {
+        "mcp-protocol-version": MCP_PROTOCOL_VERSION,
+        "mcp-method": "tools/list",
+      },
+    });
+    assert.equal(validateModernMcpPost(listReq, listBody), null);
+
+    const callBody = modernBody("tools/call", "bscs_audit");
+    const callReq = new Request("https://mcp.example.com/mcp", {
+      method: "POST",
+      headers: {
+        "mcp-protocol-version": MCP_PROTOCOL_VERSION,
+        "mcp-method": "tools/call",
+        "mcp-name": "wrong",
+      },
+    });
+    const res = validateModernMcpPost(callReq, callBody);
+    assert.ok(res);
+    assert.equal(res.status, 400);
+  });
+
+  it("requires object-valued clientCapabilities", () => {
+    const body = modernBody("tools/list") as {
+      params: { _meta: Record<string, unknown> };
+    };
+    body.params._meta[CLIENT_CAPABILITIES_META_KEY] = "nope";
+    const request = new Request("https://mcp.example.com/mcp", {
+      method: "POST",
+      headers: {
+        "mcp-protocol-version": MCP_PROTOCOL_VERSION,
+        "mcp-method": "tools/list",
+      },
+    });
+    const res = validateModernMcpPost(request, body);
+    assert.ok(res);
+  });
+});
+
+describe("HTTP gate + payload cap", () => {
+  it("enforces host allowlist", () => {
+    const request = new Request("https://evil.example/mcp", {
+      method: "POST",
+      headers: {
+        host: "evil.example",
+        "content-type": "application/json",
+      },
+      body: "{}",
+    });
+    const res = gateHttpRequest(request, {
+      allowedHosts: ["mcp.example.com"],
+      allowedOrigins: ["https://mcp.example.com"],
+      requireHttps: true,
+    });
+    assert.ok(res);
+    assert.equal(res.status, 403);
+  });
+
+  it("rejects bodies over 256 KiB", async () => {
+    const oversized = "x".repeat(MAX_BODY_BYTES + 1);
+    const request = new Request("https://mcp.example.com/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "content-length": String(oversized.length),
+      },
+      body: oversized,
+    });
+    const result = await readBodyWithCap(request);
+    assert.equal(result.ok, false);
+    if (!result.ok) assert.equal(result.response.status, 413);
+  });
+
+  it("accepts bodies at the cap", async () => {
+    const body = "y".repeat(1024);
+    const request = new Request("https://mcp.example.com/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+    });
+    const result = await readBodyWithCap(request);
+    assert.equal(result.ok, true);
+    if (result.ok) assert.equal(result.bytes, 1024);
+  });
+
+  it("rejects missing protocol version header", () => {
+    const body = modernBody("tools/list");
+    const request = new Request("https://mcp.example.com/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "mcp-method": "tools/list",
+      },
+    });
+    const res = validateModernMcpPost(request, body);
+    assert.ok(res);
+    assert.equal(res.status, 400);
+  });
+
+  it("rejects missing clientCapabilities _meta", () => {
+    const body = {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/list",
+      params: {
+        _meta: {
+          [PROTOCOL_VERSION_META_KEY]: MCP_PROTOCOL_VERSION,
+        },
+      },
+    };
+    const request = new Request("https://mcp.example.com/mcp", {
+      method: "POST",
+      headers: {
+        "mcp-protocol-version": MCP_PROTOCOL_VERSION,
+        "mcp-method": "tools/list",
+      },
+    });
+    const res = validateModernMcpPost(request, body);
+    assert.ok(res);
+    assert.equal(res.status, 400);
+  });
+});

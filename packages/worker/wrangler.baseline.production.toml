@@ -1,0 +1,29 @@
+# Deny-all baseline for first production deploy (same Worker name + SecurityState DO).
+# Used once to claim hostname / apply SQLite DO migration before application code.
+name = "bscs-mcp"
+main = "src/baseline.ts"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "d9c15c181aa0409ba94e23ee94ea1d10"
+preview_id = "f4d7b69dc86c4e699b30f23623ba6d12"
+
+[durable_objects]
+bindings = [
+  { name = "SECURITY_STATE", class_name = "SecurityState" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SecurityState"]
+
+[vars]
+PUBLIC_ORIGIN = "https://bscs-mcp.director-78b.workers.dev"
+MCP_RESOURCE = "https://bscs-mcp.director-78b.workers.dev/mcp"
+ALLOWED_HOSTS = "bscs-mcp.director-78b.workers.dev"
+ALLOWED_ORIGINS = "https://bscs-mcp.director-78b.workers.dev"
+CF_ACCESS_TEAM_DOMAIN = "eicollective.cloudflareaccess.com"
+CF_ACCESS_AUD = "b8b79838e437816d314038ec0129d10057744bb97fe4ec59765faeef51c98662"

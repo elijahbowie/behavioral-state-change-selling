@@ -1,0 +1,4 @@
+# BSCS release gate requires zero expected failures.
+# Do not add baseline entries without an explicit waiver.
+server: []
+client: []

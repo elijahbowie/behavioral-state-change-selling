@@ -1,0 +1,82 @@
+# BSCS MCP Worker — declarative config.
+# Operator actions (secrets, DNS, KV ids, publish) are documented in
+# docs/operations-runbook.md. Do not deploy from CI without staged rehearsal.
+
+name = "bscs-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+# Workers Logs retention: Free 3d / Paid 7d (platform default).
+
+[triggers]
+crons = ["0 4 * * *"]
+
+# ---------------------------------------------------------------------------
+# Environment-specific OAUTH_KV must be provisioned before deploy.
+# Replace placeholder ids after: wrangler kv namespace create OAUTH_KV
+# ---------------------------------------------------------------------------
+
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "00000000000000000000000000000000"
+preview_id = "00000000000000000000000000000001"
+
+[durable_objects]
+bindings = [
+  { name = "SECURITY_STATE", class_name = "SecurityState" }
+]
+
+# Declarative SQLite DO — no legacy migration tags.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SecurityState"]
+
+[vars]
+PUBLIC_ORIGIN = "https://mcp.example.com"
+MCP_RESOURCE = "https://mcp.example.com/mcp"
+ALLOWED_HOSTS = "mcp.example.com"
+ALLOWED_ORIGINS = "https://mcp.example.com"
+CF_ACCESS_TEAM_DOMAIN = "example.cloudflareaccess.com"
+CF_ACCESS_AUD = "replace-with-access-aud"
+
+# Secrets (set via `wrangler secret put`, never commit):
+# - DCR_HMAC_SECRET
+
+[env.staging]
+name = "bscs-mcp-staging"
+# Staging uses workers.dev (no custom DNS). Access app protects /authorize only.
+vars = { PUBLIC_ORIGIN = "https://bscs-mcp-staging.director-78b.workers.dev", MCP_RESOURCE = "https://bscs-mcp-staging.director-78b.workers.dev/mcp", ALLOWED_HOSTS = "bscs-mcp-staging.director-78b.workers.dev", ALLOWED_ORIGINS = "https://bscs-mcp-staging.director-78b.workers.dev", CF_ACCESS_TEAM_DOMAIN = "eicollective.cloudflareaccess.com", CF_ACCESS_AUD = "693a453dd5656baabe4d5b3d719fe16a69e1bff7d189380f3c04d9b66c8829d3" }
+
+[[env.staging.kv_namespaces]]
+binding = "OAUTH_KV"
+id = "f1ae586c44c7406ca6af576b66094caa"
+preview_id = "8c032c1cae9a4f60a49352877812e74f"
+
+[env.staging.durable_objects]
+bindings = [
+  { name = "SECURITY_STATE", class_name = "SecurityState" }
+]
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["SecurityState"]
+
+[env.production]
+name = "bscs-mcp"
+# Production uses workers.dev until custom DNS is attached. Access app protects /authorize only.
+vars = { PUBLIC_ORIGIN = "https://bscs-mcp.director-78b.workers.dev", MCP_RESOURCE = "https://bscs-mcp.director-78b.workers.dev/mcp", ALLOWED_HOSTS = "bscs-mcp.director-78b.workers.dev", ALLOWED_ORIGINS = "https://bscs-mcp.director-78b.workers.dev", CF_ACCESS_TEAM_DOMAIN = "eicollective.cloudflareaccess.com", CF_ACCESS_AUD = "b8b79838e437816d314038ec0129d10057744bb97fe4ec59765faeef51c98662" }
+
+[[env.production.kv_namespaces]]
+binding = "OAUTH_KV"
+id = "d9c15c181aa0409ba94e23ee94ea1d10"
+preview_id = "f4d7b69dc86c4e699b30f23623ba6d12"
+
+[env.production.durable_objects]
+bindings = [
+  { name = "SECURITY_STATE", class_name = "SecurityState" }
+]
+
+[[env.production.migrations]]
+tag = "v1"
+new_sqlite_classes = ["SecurityState"]

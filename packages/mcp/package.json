@@ -1,0 +1,47 @@
+{
+  "name": "@entrepreneurialimpactcollective/bscs-mcp",
+  "version": "0.1.2",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "Behavioral State-Change Selling MCP server (stdio) and shared tool registration.",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./stdio": {
+      "types": "./dist/stdio.d.ts",
+      "import": "./dist/stdio.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "bscs-mcp": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test tests/**/*.test.ts",
+    "start": "node --import tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@entrepreneurialimpactcollective/bscs-sdk": "workspace:*",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

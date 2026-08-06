@@ -1,0 +1,36 @@
+# Dependencies & build
+node_modules/
+dist/
+*.tsbuildinfo
+*.tgz
+.turbo/
+coverage/
+
+# Secrets & local auth (never commit)
+.env
+.env.*
+!.env.example
+.npmrc
+!.npmrc.example
+
+# Wrangler / Miniflare local state
+.wrangler/
+**/.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Editor / agent / OS
+.cursor/
+.DS_Store
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Conformance artifacts
+packages/conformance/results/
+
+# Wrangler dry-run / deploy bundle output
+.wrangler-dry-run/
+**/.wrangler-dry-run/

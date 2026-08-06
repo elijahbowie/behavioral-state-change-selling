@@ -1,0 +1,32 @@
+{
+  "name": "behavioral-state-change-selling",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "compile:manifest": "pnpm --filter @entrepreneurialimpactcollective/bscs-compiler run compile",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "test:compiler": "pnpm --filter @entrepreneurialimpactcollective/bscs-compiler run test",
+    "test:conformance": "pnpm --filter @entrepreneurialimpactcollective/bscs-conformance run test",
+    "check:manifest": "node ./scripts/check-manifest.mjs",
+    "check:generated-diff": "node ./scripts/check-generated-diff.mjs",
+    "check:no-fixtures": "pnpm --filter @entrepreneurialimpactcollective/bscs-conformance run check:no-fixtures",
+    "pack-smoke": "node ./scripts/pack-smoke.mjs",
+    "smoke:stdio": "node ./scripts/smoke-stdio.mjs",
+    "smoke:worker": "node ./scripts/smoke-worker.mjs",
+    "conformance": "pnpm --filter @entrepreneurialimpactcollective/bscs-conformance run conformance",
+    "conformance:active": "pnpm --filter @entrepreneurialimpactcollective/bscs-conformance run conformance:active",
+    "conformance:draft": "pnpm --filter @entrepreneurialimpactcollective/bscs-conformance run conformance:draft",
+    "conformance:auth": "pnpm --filter @entrepreneurialimpactcollective/bscs-conformance run conformance:auth",
+    "gate": "node ./scripts/release-gate.mjs",
+    "release-gate": "node ./scripts/release-gate.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

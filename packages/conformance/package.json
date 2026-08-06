@@ -1,0 +1,60 @@
+{
+  "name": "@entrepreneurialimpactcollective/bscs-conformance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Test-only acceptance and MCP conformance harness for BSCS. Must never be a production dependency.",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./scenarios": {
+      "types": "./dist/scenarios.d.ts",
+      "import": "./dist/scenarios.js"
+    },
+    "./pin": {
+      "types": "./dist/pin.d.ts",
+      "import": "./dist/pin.js"
+    }
+  },
+  "files": [
+    "dist",
+    "expected-failures.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "conformance": "node ./scripts/run-local-conformance.mjs",
+    "conformance:active": "node ./scripts/run-server-suites.mjs --suite active",
+    "conformance:draft": "node ./scripts/run-server-suites.mjs --suite draft",
+    "conformance:auth": "node ./scripts/run-auth-scenarios.mjs",
+    "conformance:local": "node ./scripts/run-local-conformance.mjs",
+    "registrar:start": "node ./scripts/start-registrar.mjs",
+    "check:no-fixtures": "node ./scripts/check-no-fixture-deps.mjs",
+    "check:pin": "node ./scripts/verify-pin.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/conformance": "0.2.0-alpha.10",
+    "@modelcontextprotocol/express": "2.0.0",
+    "@modelcontextprotocol/node": "2.0.0",
+    "@modelcontextprotocol/server": "2.0.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}
