@@ -5,6 +5,7 @@ export {
   type InvokeOptions,
 } from "./adapters.js";
 export {
+  BSCS_MCP_VERSION,
   CLIENT_CAPABILITIES_META_KEY,
   JSON_CONTENT_TYPES,
   MAX_BODY_BYTES,

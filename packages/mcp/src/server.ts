@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { invokeSdkTool, type AdapterLogger } from "./adapters.js";
+import { BSCS_MCP_VERSION } from "./constants.js";
 import type { BscsSdkClient, SdkOperation } from "./sdk-client.js";
 import { SDK_OPERATIONS } from "./sdk-client.js";
 
@@ -70,11 +71,15 @@ export function createBscsMcpServer(options: CreateBscsMcpServerOptions): McpSer
   const server = new McpServer(
     {
       name: options.name ?? "bscs",
-      version: options.version ?? "0.0.0",
+      version: options.version ?? BSCS_MCP_VERSION,
     },
     {
       capabilities: {
         tools: {},
+      },
+      cacheHints: {
+        "tools/list": { ttlMs: 3_600_000, cacheScope: "public" },
+        "server/discover": { ttlMs: 3_600_000, cacheScope: "public" },
       },
     },
   );

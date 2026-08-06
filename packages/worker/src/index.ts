@@ -1,7 +1,7 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 
 import { authHandler } from "./auth-handler.js";
-import { assertDcrAllowed } from "./dcr.js";
+import { clientRegistrationCallback } from "./dcr.js";
 import { withDefaultResource } from "./default-resource.js";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
@@ -49,17 +49,8 @@ function providerForEnv(env: WorkerEnv): OAuthProvider<WorkerEnv> {
       resource_name: "Behavioral State-Change Selling MCP",
     },
 
-    clientRegistrationCallback: async ({ request }) => {
-      const blocked = await assertDcrAllowed(env, request);
-      if (blocked) {
-        return {
-          code: "temporarily_unavailable",
-          description: "DCR unavailable",
-          status: blocked.status === 429 ? 429 : 503,
-        };
-      }
-      return;
-    },
+    clientRegistrationCallback: async ({ request }) =>
+      clientRegistrationCallback(env, { request }),
   });
 }
 

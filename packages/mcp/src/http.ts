@@ -20,6 +20,9 @@ export type StructuredLog = {
   path?: string;
   status?: number;
   correlationId?: string;
+  mcpMethod?: string;
+  mcpName?: string;
+  latencyMs?: number;
   /** Never include Authorization, cookies, tokens, or raw bodies. */
   detail?: string;
 };
@@ -256,8 +259,11 @@ export function wrapMcpHttpHandler(
   const maxBody = options.maxBodyBytes ?? MAX_BODY_BYTES;
 
   return async (request, ...rest) => {
+    const t0 = Date.now();
     const correlationId = crypto.randomUUID();
     const url = new URL(request.url);
+    const mcpMethod = header(request, "mcp-method") ?? undefined;
+    const mcpName = header(request, "mcp-name") ?? undefined;
 
     const gated = gateHttpRequest(request, options);
     if (gated) {
@@ -268,6 +274,9 @@ export function wrapMcpHttpHandler(
         path: url.pathname,
         status: gated.status,
         correlationId,
+        latencyMs: Date.now() - t0,
+        ...(mcpMethod ? { mcpMethod } : {}),
+        ...(mcpName ? { mcpName } : {}),
         detail: "gate",
       });
       return gated;
@@ -283,6 +292,9 @@ export function wrapMcpHttpHandler(
           path: url.pathname,
           status: 413,
           correlationId,
+          latencyMs: Date.now() - t0,
+          ...(mcpMethod ? { mcpMethod } : {}),
+          ...(mcpName ? { mcpName } : {}),
         });
         return bodyResult.response;
       }
@@ -299,7 +311,15 @@ export function wrapMcpHttpHandler(
       if (options.enforceModernEnvelope !== false && parsed !== undefined) {
         const envelopeError = validateModernMcpPost(request, parsed);
         if (envelopeError) {
-          const methodHeader = header(request, "mcp-method");
+          let detail: string | undefined;
+          try {
+            const errBody = (await envelopeError.clone().json()) as {
+              error?: unknown;
+            };
+            if (typeof errBody.error === "string") detail = errBody.error;
+          } catch {
+            // ignore parse failures; still emit reject log
+          }
           logger({
             level: "warn",
             event: "mcp_envelope_reject",
@@ -307,7 +327,10 @@ export function wrapMcpHttpHandler(
             path: url.pathname,
             status: envelopeError.status,
             correlationId,
-            ...(methodHeader ? { detail: methodHeader } : {}),
+            latencyMs: Date.now() - t0,
+            ...(mcpMethod ? { mcpMethod } : {}),
+            ...(mcpName ? { mcpName } : {}),
+            ...(detail ? { detail } : {}),
           });
           return envelopeError;
         }
@@ -328,7 +351,6 @@ export function wrapMcpHttpHandler(
       );
 
       const response = await inner(rebuilt, ...rest);
-      const methodHeader = header(request, "mcp-method");
       logger({
         level: "info",
         event: "mcp_request",
@@ -336,7 +358,9 @@ export function wrapMcpHttpHandler(
         path: url.pathname,
         status: response.status,
         correlationId,
-        ...(methodHeader ? { detail: methodHeader } : {}),
+        latencyMs: Date.now() - t0,
+        ...(mcpMethod ? { mcpMethod, detail: mcpMethod } : {}),
+        ...(mcpName ? { mcpName } : {}),
       });
       return response;
     }
@@ -349,6 +373,9 @@ export function wrapMcpHttpHandler(
       path: url.pathname,
       status: response.status,
       correlationId,
+      latencyMs: Date.now() - t0,
+      ...(mcpMethod ? { mcpMethod, detail: mcpMethod } : {}),
+      ...(mcpName ? { mcpName } : {}),
     });
     return response;
   };

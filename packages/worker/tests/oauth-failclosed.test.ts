@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { afterEach, describe, it, mock } from "node:test";
 
 import { escapeHtml, renderConsentPage } from "../src/consent-ui.js";
-import { assertDcrAllowed } from "../src/dcr.js";
+import {
+  assertDcrAllowed,
+  clientRegistrationCallback,
+  logDcrRegister,
+  type DcrRegisterLog,
+} from "../src/dcr.js";
 import { withDefaultResource } from "../src/default-resource.js";
 import {
   buildHostConsentCookie,
@@ -118,21 +123,62 @@ describe("DCR fail-closed", () => {
     };
   }
 
+  const dcrLogs: DcrRegisterLog[] = [];
+  let consoleSpy: ReturnType<typeof mock.method> | undefined;
+
+  afterEach(() => {
+    consoleSpy?.mock.restore();
+    consoleSpy = undefined;
+    dcrLogs.length = 0;
+  });
+
+  function spyLogDcrRegister() {
+    consoleSpy = mock.method(console, "log", (line: unknown) => {
+      if (typeof line !== "string") return;
+      try {
+        const parsed = JSON.parse(line) as DcrRegisterLog;
+        if (parsed.event === "dcr_register") dcrLogs.push(parsed);
+      } catch {
+        // ignore non-JSON console noise
+      }
+    });
+  }
+
+  function lastDenied(): DcrRegisterLog {
+    assert.equal(dcrLogs.length, 1);
+    return dcrLogs[0]!;
+  }
+
   it("fails closed without HMAC secret", async () => {
+    spyLogDcrRegister();
     const res = await assertDcrAllowed(env({ DCR_HMAC_SECRET: "" }), new Request("https://mcp.example.com/register", {
       headers: { "cf-connecting-ip": "1.2.3.4" },
     }));
     assert.ok(res);
     assert.equal(res.status, 503);
+    assert.deepEqual(lastDenied(), {
+      event: "dcr_register",
+      outcome: "denied",
+      reason: "missing_secret",
+      status: 503,
+    });
   });
 
   it("fails closed without CF-Connecting-IP", async () => {
+    spyLogDcrRegister();
     const res = await assertDcrAllowed(env({}), new Request("https://mcp.example.com/register"));
     assert.ok(res);
     assert.equal(res.status, 503);
+    assert.deepEqual(lastDenied(), {
+      event: "dcr_register",
+      outcome: "denied",
+      reason: "missing_ip",
+      status: 503,
+    });
   });
 
   it("fails closed when DO fetch throws", async () => {
+    spyLogDcrRegister();
     const broken = env({
       SECURITY_STATE: {
         idFromName: () => ({}),
@@ -151,6 +197,116 @@ describe("DCR fail-closed", () => {
     );
     assert.ok(res);
     assert.equal(res.status, 503);
+    assert.deepEqual(lastDenied(), {
+      event: "dcr_register",
+      outcome: "denied",
+      reason: "do_unavailable",
+      status: 503,
+    });
+  });
+
+  it("fails closed when DO returns HTTP 503", async () => {
+    spyLogDcrRegister();
+    const broken = env({
+      SECURITY_STATE: {
+        idFromName: () => ({}),
+        get: () => ({
+          fetch: async () => new Response("{}", { status: 503 }),
+        }),
+      } as unknown as DurableObjectNamespace,
+    });
+    const res = await assertDcrAllowed(
+      broken,
+      new Request("https://mcp.example.com/register", {
+        headers: { "cf-connecting-ip": "1.2.3.4" },
+      }),
+    );
+    assert.ok(res);
+    assert.equal(res.status, 503);
+    assert.deepEqual(lastDenied(), {
+      event: "dcr_register",
+      outcome: "denied",
+      reason: "do_unavailable",
+      status: 503,
+    });
+  });
+
+  it("fails closed when SECURITY_STATE.get throws", async () => {
+    spyLogDcrRegister();
+    const broken = env({
+      SECURITY_STATE: {
+        idFromName: () => ({}),
+        get: () => {
+          throw new Error("no stub");
+        },
+      } as unknown as DurableObjectNamespace,
+    });
+    const res = await assertDcrAllowed(
+      broken,
+      new Request("https://mcp.example.com/register", {
+        headers: { "cf-connecting-ip": "1.2.3.4" },
+      }),
+    );
+    assert.ok(res);
+    assert.equal(res.status, 503);
+    assert.deepEqual(lastDenied(), {
+      event: "dcr_register",
+      outcome: "denied",
+      reason: "do_unavailable",
+      status: 503,
+    });
+  });
+
+  it("fails closed when DO returns non-ok (!res.ok)", async () => {
+    spyLogDcrRegister();
+    const limited = env({
+      SECURITY_STATE: {
+        idFromName: () => ({}),
+        get: () => ({
+          fetch: async () => new Response("{}", { status: 429 }),
+        }),
+      } as unknown as DurableObjectNamespace,
+    });
+    const res = await assertDcrAllowed(
+      limited,
+      new Request("https://mcp.example.com/register", {
+        headers: { "cf-connecting-ip": "1.2.3.4" },
+      }),
+    );
+    assert.ok(res);
+    assert.equal(res.status, 429);
+    assert.deepEqual(lastDenied(), {
+      event: "dcr_register",
+      outcome: "denied",
+      reason: "rate_limit",
+      status: 429,
+    });
+  });
+
+  it("fails closed when DO body.allowed is false", async () => {
+    spyLogDcrRegister();
+    const limited = env({
+      SECURITY_STATE: {
+        idFromName: () => ({}),
+        get: () => ({
+          fetch: async () => Response.json({ allowed: false }),
+        }),
+      } as unknown as DurableObjectNamespace,
+    });
+    const res = await assertDcrAllowed(
+      limited,
+      new Request("https://mcp.example.com/register", {
+        headers: { "cf-connecting-ip": "1.2.3.4" },
+      }),
+    );
+    assert.ok(res);
+    assert.equal(res.status, 429);
+    assert.deepEqual(lastDenied(), {
+      event: "dcr_register",
+      outcome: "denied",
+      reason: "rate_limit",
+      status: 429,
+    });
   });
 
   it("allows when secret, IP, and DO succeed", async () => {
@@ -161,6 +317,79 @@ describe("DCR fail-closed", () => {
       }),
     );
     assert.equal(res, null);
+  });
+
+  it("clientRegistrationCallback logs allowed when assertDcrAllowed returns null", async () => {
+    const logged: DcrRegisterLog[] = [];
+    const assertMock = async () => null;
+    const logMock = (entry: DcrRegisterLog) => {
+      logged.push(entry);
+    };
+    const result = await clientRegistrationCallback(
+      env({}),
+      {
+        request: new Request("https://mcp.example.com/register", {
+          headers: { "cf-connecting-ip": "1.2.3.4" },
+        }),
+      },
+      { assertDcrAllowed: assertMock, logDcrRegister: logMock },
+    );
+    assert.equal(result, undefined);
+    assert.deepEqual(logged, [{ event: "dcr_register", outcome: "allowed" }]);
+  });
+});
+
+describe("logDcrRegister unit payloads", () => {
+  const reasons: NonNullable<DcrRegisterLog["reason"]>[] = [
+    "missing_secret",
+    "missing_ip",
+    "do_unavailable",
+    "hmac_failed",
+    "rate_limit",
+  ];
+
+  for (const reason of reasons) {
+    it(`emits denied payload for ${reason}`, () => {
+      const lines: string[] = [];
+      const consoleSpy = mock.method(console, "log", (line: string) => {
+        lines.push(line);
+      });
+      try {
+        const status = reason === "rate_limit" ? 429 : 503;
+        logDcrRegister({
+          event: "dcr_register",
+          outcome: "denied",
+          reason,
+          status,
+        });
+        assert.equal(lines.length, 1);
+        assert.deepEqual(JSON.parse(lines[0]!), {
+          event: "dcr_register",
+          outcome: "denied",
+          reason,
+          status,
+        });
+      } finally {
+        consoleSpy.mock.restore();
+      }
+    });
+  }
+
+  it("emits allowed payload", () => {
+    const lines: string[] = [];
+    const consoleSpy = mock.method(console, "log", (line: string) => {
+      lines.push(line);
+    });
+    try {
+      logDcrRegister({ event: "dcr_register", outcome: "allowed" });
+      assert.equal(lines.length, 1);
+      assert.deepEqual(JSON.parse(lines[0]!), {
+        event: "dcr_register",
+        outcome: "allowed",
+      });
+    } finally {
+      consoleSpy.mock.restore();
+    }
   });
 });
 

@@ -2,6 +2,12 @@
 
 export const MCP_PROTOCOL_VERSION = "2026-07-28";
 
+/**
+ * MCP server identity version. Must match packages/mcp/package.json "version"
+ * (bump both in the same PR).
+ */
+export const BSCS_MCP_VERSION = "0.1.2";
+
 export const PROTOCOL_VERSION_META_KEY =
   "io.modelcontextprotocol/protocolVersion" as const;
 

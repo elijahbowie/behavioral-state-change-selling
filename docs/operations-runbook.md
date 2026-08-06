@@ -38,6 +38,24 @@ Also enforced at the Worker edge: HTTPS, Host/Origin allowlists, JSON content ne
 
 `server/discover` is optional; direct `tools/list` and `tools/call` must work.
 
+#### Log queries
+
+Workers Logs filters for MCP HTTP structured events (`mcpMethod` / `mcpName` / `latencyMs` are first-class fields). Happy-path `mcp_request` currently dual-writes the method string to both `mcpMethod` and `detail` for one release; migrate dashboards to `mcpMethod`/`mcpName`, then remove the `detail` method stuffing in a follow-up. WAF rule creation is a separate operator action.
+
+```
+event="mcp_request" AND mcpMethod="tools/call"
+event="mcp_request" AND mcpName="bscs_diagnose"
+event="mcp_request" AND mcpName="bscs_design"
+event="mcp_request" AND mcpName="bscs_audit"
+event="mcp_request" AND mcpName="bscs_evaluate"
+event="mcp_request" AND mcpName="bscs_calculate"
+event="mcp_request" AND mcpName="bscs_reference"
+event="mcp_envelope_reject"
+event="http_gate_reject"
+event="payload_too_large"
+event="dcr_register"
+```
+
 ## OAuth / consent policy
 
 Package: `@cloudflare/workers-oauth-provider@0.10.0` wrapping `/mcp`.
@@ -86,6 +104,10 @@ Registration is rejected (503/429) when any of these are missing/unavailable:
 - `SecurityState` Durable Object
 
 Limits: **30/min global**, **5/min per HMAC-hashed actor** (HMAC of connecting IP).
+
+### DCR sunset
+
+Prefer CIMD for new clients. Keep `/register` enabled until Workers Logs show **no** `event="dcr_register"` with `outcome=allowed` for **14 consecutive calendar days**. Query: `event="dcr_register"`. Deny reasons appear as `outcome=denied` with `reason` / `status`. After the quiet window, disable DCR in a dedicated change. Rollback: one deploy restoring `/register`.
 
 ### KV eventual consistency
 

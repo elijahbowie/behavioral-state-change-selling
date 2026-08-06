@@ -44,7 +44,6 @@ export async function handleMcpApi(
       createBscsMcpServer({
         sdk,
         name: "bscs",
-        version: "0.0.0",
       }),
     {
       legacy: "reject",
